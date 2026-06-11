@@ -7,7 +7,7 @@ class Device {
   final int quantity;
   final String? purchaseDate;
   final double? price;
-  final String status; // 'Hoạt động tốt', 'Đang sử dụng', 'Hỏng', 'Đang sửa chữa', 'Thanh lý'
+  final String status;
   final String? note;
 
   Device({
@@ -80,18 +80,30 @@ class Device {
   }
 
   static const List<String> categories = [
-    'Thiết bị phòng học',
-    'Thiết bị phòng thí nghiệm',
-    'Thiết bị tin học',
-    'Thiết bị thể thao',
-    'Thiết bị khác',
+    categoryClassroom,
+    categoryLaboratory,
+    categoryIT,
+    categorySports,
+    categoryOther,
   ];
 
   static const List<String> statuses = [
-    'Hoạt động tốt',
-    'Đang sử dụng',
-    'Hỏng',
-    'Đang sửa chữa',
-    'Thanh lý',
+    statusAvailable,
+    statusInUse,
+    statusBroken,
+    statusUnderRepair,
+    statusDisposed,
   ];
+
+  static const String categoryClassroom = 'Classroom Equipment';
+  static const String categoryLaboratory = 'Laboratory Equipment';
+  static const String categoryIT = 'IT Equipment';
+  static const String categorySports = 'Sports Equipment';
+  static const String categoryOther = 'Other Equipment';
+
+  static const String statusAvailable = 'Available';
+  static const String statusInUse = 'In Use';
+  static const String statusBroken = 'Broken';
+  static const String statusUnderRepair = 'Under Repair';
+  static const String statusDisposed = 'Disposed';
 }

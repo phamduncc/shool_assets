@@ -13,7 +13,8 @@ class RepairScreen extends StatefulWidget {
   State<RepairScreen> createState() => _RepairScreenState();
 }
 
-class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderStateMixin {
+class _RepairScreenState extends State<RepairScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<Repair> _activeRepairs = [];
   List<Repair> _allRepairs = [];
@@ -50,13 +51,13 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: GradientAppBar(
-        title: 'Sửa chữa',
+        title: 'Repairs',
         showBackButton: false,
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            Tab(text: 'Đang sửa (${_activeRepairs.length})'),
-            Tab(text: 'Tất cả (${_allRepairs.length})'),
+            Tab(text: 'In Progress (${_activeRepairs.length})'),
+            Tab(text: 'All (${_allRepairs.length})'),
           ],
           indicatorColor: Colors.white,
           labelColor: Colors.white,
@@ -84,8 +85,8 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
     if (repairs.isEmpty) {
       return const EmptyStateWidget(
         icon: Icons.build,
-        title: 'Không có yêu cầu sửa chữa',
-        subtitle: 'Nhấn nút + để thêm yêu cầu sửa chữa mới',
+        title: 'No repair requests',
+        subtitle: 'Tap + to add a new repair request',
       );
     }
 
@@ -102,7 +103,7 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
   }
 
   Widget _buildRepairCard(Repair repair) {
-    final formatter = NumberFormat('#,###', 'vi_VN');
+    final formatter = NumberFormat('#,###', 'en_US');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -124,11 +125,15 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.getStatusColor(repair.status).withValues(alpha: 0.1),
+                    color: AppTheme.getStatusColor(
+                      repair.status,
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
-                    repair.status == 'Đã sửa xong' ? Icons.check_circle : Icons.build,
+                    repair.status == Repair.statusCompleted
+                        ? Icons.check_circle
+                        : Icons.build,
                     color: AppTheme.getStatusColor(repair.status),
                     size: 24,
                   ),
@@ -139,7 +144,7 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        repair.deviceName ?? 'Thiết bị #${repair.deviceId}',
+                        repair.deviceName ?? 'Device #${repair.deviceId}',
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 15,
@@ -159,7 +164,7 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
                       Row(
                         children: [
                           Text(
-                            'Báo: ${repair.reportDate}',
+                            'Reported: ${repair.reportDate}',
                             style: const TextStyle(
                               color: AppTheme.textSecondary,
                               fontSize: 11,
@@ -168,7 +173,7 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
                           if (repair.cost != null) ...[
                             const SizedBox(width: 12),
                             Text(
-                              '${formatter.format(repair.cost)} đ',
+                              '${formatter.format(repair.cost)} VND',
                               style: const TextStyle(
                                 color: AppTheme.warningColor,
                                 fontSize: 11,
@@ -191,7 +196,7 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
   }
 
   void _showRepairDetail(Repair repair) {
-    final formatter = NumberFormat('#,###', 'vi_VN');
+    final formatter = NumberFormat('#,###', 'en_US');
 
     showModalBottomSheet(
       context: context,
@@ -225,7 +230,11 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
                       color: AppTheme.warningColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(Icons.build, color: AppTheme.warningColor, size: 28),
+                    child: const Icon(
+                      Icons.build,
+                      color: AppTheme.warningColor,
+                      size: 28,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -233,11 +242,19 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          repair.deviceName ?? 'Thiết bị #${repair.deviceId}',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          repair.deviceName ?? 'Device #${repair.deviceId}',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         if (repair.deviceCode != null)
-                          Text('Mã: ${repair.deviceCode}', style: const TextStyle(color: AppTheme.textSecondary)),
+                          Text(
+                            'Code: ${repair.deviceCode}',
+                            style: const TextStyle(
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -245,46 +262,70 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
                 ],
               ),
               const SizedBox(height: 20),
-              _buildInfoRow(Icons.calendar_today, 'Ngày báo hỏng', repair.reportDate),
-              _buildInfoRow(Icons.description, 'Mô tả lỗi', repair.problem),
+              _buildInfoRow(
+                Icons.calendar_today,
+                'Report Date',
+                repair.reportDate,
+              ),
+              _buildInfoRow(
+                Icons.description,
+                'Issue Description',
+                repair.problem,
+              ),
               if (repair.repairPerson != null)
-                _buildInfoRow(Icons.person, 'Người sửa', repair.repairPerson!),
+                _buildInfoRow(Icons.person, 'Technician', repair.repairPerson!),
               if (repair.cost != null)
-                _buildInfoRow(Icons.attach_money, 'Chi phí', '${formatter.format(repair.cost)} VNĐ'),
+                _buildInfoRow(
+                  Icons.attach_money,
+                  'Cost',
+                  '${formatter.format(repair.cost)} VND',
+                ),
               if (repair.finishDate != null)
-                _buildInfoRow(Icons.event_available, 'Ngày hoàn thành', repair.finishDate!),
+                _buildInfoRow(
+                  Icons.event_available,
+                  'Completion Date',
+                  repair.finishDate!,
+                ),
               const SizedBox(height: 20),
-              if (repair.status != 'Đã sửa xong')
+              if (repair.status != Repair.statusCompleted)
                 Row(
                   children: [
-                    if (repair.status == 'Chờ sửa')
+                    if (repair.status == Repair.statusPending)
                       Expanded(
                         child: ElevatedButton.icon(
-                          onPressed: () => _updateStatus(repair, 'Đang sửa'),
+                          onPressed: () =>
+                              _updateStatus(repair, Repair.statusInRepair),
                           icon: const Icon(Icons.play_arrow),
-                          label: const Text('Bắt đầu sửa'),
-                          style: ElevatedButton.styleFrom(backgroundColor: AppTheme.infoColor),
+                          label: const Text('Start Repair'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.infoColor,
+                          ),
                         ),
                       ),
-                    if (repair.status == 'Chờ sửa') const SizedBox(width: 12),
+                    if (repair.status == Repair.statusPending)
+                      const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () => _markCompleted(repair),
                         icon: const Icon(Icons.check),
-                        label: const Text('Hoàn thành'),
-                        style: ElevatedButton.styleFrom(backgroundColor: AppTheme.successColor),
+                        label: const Text('Complete'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.successColor,
+                        ),
                       ),
                     ),
                   ],
                 ),
-              if (repair.status == 'Đã sửa xong')
+              if (repair.status == Repair.statusCompleted)
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: () => _deleteRepair(repair),
                     icon: const Icon(Icons.delete),
-                    label: const Text('Xóa'),
-                    style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorColor),
+                    label: const Text('Delete'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.errorColor,
+                    ),
                   ),
                 ),
               const SizedBox(height: 8),
@@ -303,10 +344,17 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
         children: [
           Icon(icon, size: 20, color: AppTheme.textSecondary),
           const SizedBox(width: 12),
-          Text('$label:', style: const TextStyle(color: AppTheme.textSecondary)),
+          Text(
+            '$label:',
+            style: const TextStyle(color: AppTheme.textSecondary),
+          ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600), textAlign: TextAlign.right),
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+              textAlign: TextAlign.right,
+            ),
           ),
         ],
       ),
@@ -319,32 +367,36 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
     if (mounted) {
       Navigator.pop(context);
       _loadData();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Đã chuyển trạng thái: $newStatus')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Status updated: $newStatus')));
     }
   }
 
   Future<void> _markCompleted(Repair repair) async {
-    final costController = TextEditingController(text: repair.cost?.toString() ?? '');
-    final personController = TextEditingController(text: repair.repairPerson ?? '');
+    final costController = TextEditingController(
+      text: repair.cost?.toString() ?? '',
+    );
+    final personController = TextEditingController(
+      text: repair.repairPerson ?? '',
+    );
 
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Hoàn thành sửa chữa'),
+          title: const Text('Complete Repair'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextFormField(
                 controller: personController,
-                decoration: const InputDecoration(labelText: 'Người sửa'),
+                decoration: const InputDecoration(labelText: 'Technician'),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: costController,
-                decoration: const InputDecoration(labelText: 'Chi phí (VNĐ)'),
+                decoration: const InputDecoration(labelText: 'Cost (VND)'),
                 keyboardType: TextInputType.number,
               ),
             ],
@@ -352,14 +404,14 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy'),
+              child: const Text('Cancel'),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context, {
                 'person': personController.text.trim(),
                 'cost': costController.text.trim(),
               }),
-              child: const Text('Hoàn thành'),
+              child: const Text('Complete'),
             ),
           ],
         );
@@ -368,18 +420,20 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
 
     if (result != null) {
       final updated = repair.copyWith(
-        status: 'Đã sửa xong',
+        status: Repair.statusCompleted,
         finishDate: DateFormat('yyyy-MM-dd').format(DateTime.now()),
         repairPerson: result['person'].isNotEmpty ? result['person'] : null,
-        cost: result['cost'].isNotEmpty ? double.tryParse(result['cost']) : null,
+        cost: result['cost'].isNotEmpty
+            ? double.tryParse(result['cost'])
+            : null,
       );
       await DatabaseHelper.instance.updateRepair(updated);
       if (mounted) {
         Navigator.pop(context);
         _loadData();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã hoàn thành sửa chữa')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Repair completed')));
       }
     }
   }
@@ -387,9 +441,9 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
   Future<void> _deleteRepair(Repair repair) async {
     final confirm = await ConfirmDialog.show(
       context,
-      title: 'Xóa phiếu sửa chữa',
-      content: 'Bạn có chắc chắn muốn xóa phiếu sửa chữa này?',
-      confirmText: 'Xóa',
+      title: 'Delete Repair Record',
+      content: 'Are you sure you want to delete this repair record?',
+      confirmText: 'Delete',
       confirmColor: AppTheme.errorColor,
     );
 
@@ -398,9 +452,9 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
       if (mounted) {
         Navigator.pop(context);
         _loadData();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã xóa phiếu sửa chữa')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Repair record deleted')));
       }
     }
   }
@@ -408,7 +462,9 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
   Future<void> _showAddDialog() async {
     if (_devices.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Chưa có thiết bị nào. Vui lòng thêm thiết bị trước.')),
+        const SnackBar(
+          content: Text('No devices yet. Please add a device first.'),
+        ),
       );
       return;
     }
@@ -426,7 +482,7 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('Báo sửa chữa'),
+              title: const Text('Report Repair'),
               content: Form(
                 key: formKey,
                 child: SingleChildScrollView(
@@ -435,22 +491,30 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
                     children: [
                       DropdownButtonFormField<int?>(
                         initialValue: selectedDeviceId,
-                        decoration: const InputDecoration(labelText: 'Thiết bị *'),
+                        decoration: const InputDecoration(
+                          labelText: 'Device *',
+                        ),
                         items: _devices.map((device) {
                           return DropdownMenuItem<int?>(
                             value: device.id,
                             child: Text('${device.name} (${device.code})'),
                           );
                         }).toList(),
-                        onChanged: (val) => setDialogState(() => selectedDeviceId = val),
-                        validator: (v) => v == null ? 'Vui lòng chọn thiết bị' : null,
+                        onChanged: (val) =>
+                            setDialogState(() => selectedDeviceId = val),
+                        validator: (v) =>
+                            v == null ? 'Please select a device' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: problemController,
-                        decoration: const InputDecoration(labelText: 'Mô tả lỗi *'),
+                        decoration: const InputDecoration(
+                          labelText: 'Issue Description *',
+                        ),
                         maxLines: 3,
-                        validator: (v) => v?.isEmpty ?? true ? 'Vui lòng mô tả lỗi' : null,
+                        validator: (v) => v?.isEmpty ?? true
+                            ? 'Please describe the issue'
+                            : null,
                       ),
                       const SizedBox(height: 12),
                       GestureDetector(
@@ -463,29 +527,36 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
                           );
                           if (date != null) {
                             setDialogState(() {
-                              reportDate = DateFormat('yyyy-MM-dd').format(date);
+                              reportDate = DateFormat(
+                                'yyyy-MM-dd',
+                              ).format(date);
                             });
                           }
                         },
                         child: InputDecorator(
                           decoration: const InputDecoration(
-                            labelText: 'Ngày báo hỏng',
+                            labelText: 'Report Date',
                             suffixIcon: Icon(Icons.calendar_today),
                           ),
                           child: Text(
-                            reportDate ?? DateFormat('yyyy-MM-dd').format(DateTime.now()),
+                            reportDate ??
+                                DateFormat('yyyy-MM-dd').format(DateTime.now()),
                           ),
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: personController,
-                        decoration: const InputDecoration(labelText: 'Người sửa'),
+                        decoration: const InputDecoration(
+                          labelText: 'Technician',
+                        ),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: costController,
-                        decoration: const InputDecoration(labelText: 'Chi phí dự kiến (VNĐ)'),
+                        decoration: const InputDecoration(
+                          labelText: 'Estimated Cost (VND)',
+                        ),
                         keyboardType: TextInputType.number,
                       ),
                     ],
@@ -495,39 +566,53 @@ class _RepairScreenState extends State<RepairScreen> with SingleTickerProviderSt
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Hủy'),
+                  child: const Text('Cancel'),
                 ),
                 ElevatedButton(
                   onPressed: () async {
                     if (formKey.currentState!.validate()) {
                       final repair = Repair(
                         deviceId: selectedDeviceId!,
-                        reportDate: reportDate ?? DateFormat('yyyy-MM-dd').format(DateTime.now()),
+                        reportDate:
+                            reportDate ??
+                            DateFormat('yyyy-MM-dd').format(DateTime.now()),
                         problem: problemController.text.trim(),
-                        repairPerson: personController.text.trim().isEmpty ? null : personController.text.trim(),
-                        cost: costController.text.isNotEmpty ? double.tryParse(costController.text) : null,
-                        status: 'Chờ sửa',
+                        repairPerson: personController.text.trim().isEmpty
+                            ? null
+                            : personController.text.trim(),
+                        cost: costController.text.isNotEmpty
+                            ? double.tryParse(costController.text)
+                            : null,
+                        status: Repair.statusPending,
                       );
 
                       try {
                         await DatabaseHelper.instance.insertRepair(repair);
-                        if (mounted) {
-                          Navigator.pop(context);
-                          _loadData();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Đã tạo phiếu sửa chữa')),
-                          );
+                        if (!context.mounted) {
+                          return;
                         }
+                        final messenger = ScaffoldMessenger.of(context);
+                        Navigator.pop(context);
+                        _loadData();
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text('Repair record created'),
+                          ),
+                        );
                       } catch (e) {
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Lỗi: $e'), backgroundColor: AppTheme.errorColor),
-                          );
+                        if (!context.mounted) {
+                          return;
                         }
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Error: $e'),
+                            backgroundColor: AppTheme.errorColor,
+                          ),
+                        );
                       }
                     }
                   },
-                  child: const Text('Tạo phiếu'),
+                  child: const Text('Create Record'),
                 ),
               ],
             );

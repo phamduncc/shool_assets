@@ -23,8 +23,9 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: _createDB,
+      onUpgrade: _upgradeDB,
     );
   }
 
@@ -49,7 +50,7 @@ class DatabaseHelper {
         quantity INTEGER NOT NULL DEFAULT 1,
         purchase_date TEXT,
         price REAL,
-        status TEXT NOT NULL DEFAULT 'Hoạt động tốt',
+        status TEXT NOT NULL DEFAULT '${Device.statusAvailable}',
         note TEXT,
         FOREIGN KEY (room_id) REFERENCES rooms (id) ON DELETE SET NULL
       )
@@ -63,7 +64,7 @@ class DatabaseHelper {
         quantity INTEGER NOT NULL DEFAULT 1,
         borrow_date TEXT NOT NULL,
         return_date TEXT,
-        status TEXT NOT NULL DEFAULT 'Đang mượn',
+        status TEXT NOT NULL DEFAULT '${Borrow.statusBorrowed}',
         FOREIGN KEY (device_id) REFERENCES devices (id) ON DELETE CASCADE
       )
     ''');
@@ -77,19 +78,148 @@ class DatabaseHelper {
         repair_person TEXT,
         cost REAL,
         finish_date TEXT,
-        status TEXT NOT NULL DEFAULT 'Chờ sửa',
+        status TEXT NOT NULL DEFAULT '${Repair.statusPending}',
         FOREIGN KEY (device_id) REFERENCES devices (id) ON DELETE CASCADE
       )
     ''');
 
     // Insert sample rooms
-    await db.insert('rooms', {'room_name': 'Phòng học 101', 'room_code': 'PH101', 'manager': 'Nguyễn Văn A', 'location': 'Tầng 1, Dãy A'});
-    await db.insert('rooms', {'room_name': 'Phòng học 102', 'room_code': 'PH102', 'manager': 'Trần Thị B', 'location': 'Tầng 1, Dãy A'});
-    await db.insert('rooms', {'room_name': 'Phòng thí nghiệm Lý', 'room_code': 'PTN-LY', 'manager': 'Lê Văn C', 'location': 'Tầng 2, Dãy B'});
-    await db.insert('rooms', {'room_name': 'Phòng thí nghiệm Hóa', 'room_code': 'PTN-HOA', 'manager': 'Phạm Thị D', 'location': 'Tầng 2, Dãy B'});
-    await db.insert('rooms', {'room_name': 'Phòng Tin học', 'room_code': 'PTH01', 'manager': 'Hoàng Văn E', 'location': 'Tầng 3, Dãy A'});
-    await db.insert('rooms', {'room_name': 'Thư viện', 'room_code': 'TV01', 'manager': 'Vũ Thị F', 'location': 'Tầng 1, Dãy C'});
-    await db.insert('rooms', {'room_name': 'Phòng thiết bị', 'room_code': 'PTB01', 'manager': 'Đỗ Văn G', 'location': 'Tầng 1, Dãy C'});
+    await db.insert('rooms', {
+      'room_name': 'Classroom 101',
+      'room_code': 'PH101',
+      'manager': 'Alex Nguyen',
+      'location': '1st Floor, Block A',
+    });
+    await db.insert('rooms', {
+      'room_name': 'Classroom 102',
+      'room_code': 'PH102',
+      'manager': 'Bella Tran',
+      'location': '1st Floor, Block A',
+    });
+    await db.insert('rooms', {
+      'room_name': 'Physics Lab',
+      'room_code': 'PTN-LY',
+      'manager': 'Chris Le',
+      'location': '2nd Floor, Block B',
+    });
+    await db.insert('rooms', {
+      'room_name': 'Chemistry Lab',
+      'room_code': 'PTN-HOA',
+      'manager': 'Diana Pham',
+      'location': '2nd Floor, Block B',
+    });
+    await db.insert('rooms', {
+      'room_name': 'Computer Lab',
+      'room_code': 'PTH01',
+      'manager': 'Eric Hoang',
+      'location': '3rd Floor, Block A',
+    });
+    await db.insert('rooms', {
+      'room_name': 'Library',
+      'room_code': 'TV01',
+      'manager': 'Fiona Vu',
+      'location': '1st Floor, Block C',
+    });
+    await db.insert('rooms', {
+      'room_name': 'Equipment Room',
+      'room_code': 'PTB01',
+      'manager': 'George Do',
+      'location': '1st Floor, Block C',
+    });
+  }
+
+  Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await _translateExistingData(db);
+    }
+  }
+
+  Future<void> _translateExistingData(Database db) async {
+    await _replaceValues(db, 'devices', 'status', {
+      'Hoạt động tốt': Device.statusAvailable,
+      'Đang sử dụng': Device.statusInUse,
+      'Hỏng': Device.statusBroken,
+      'Đang sửa chữa': Device.statusUnderRepair,
+      'Thanh lý': Device.statusDisposed,
+    });
+
+    await _replaceValues(db, 'devices', 'category', {
+      'Thiết bị phòng học': Device.categoryClassroom,
+      'Thiết bị phòng thí nghiệm': Device.categoryLaboratory,
+      'Thiết bị tin học': Device.categoryIT,
+      'Thiết bị thể thao': Device.categorySports,
+      'Thiết bị khác': Device.categoryOther,
+    });
+
+    await _replaceValues(db, 'borrows', 'status', {
+      'Đang mượn': Borrow.statusBorrowed,
+      'Đã trả': Borrow.statusReturned,
+      'Trả trễ': Borrow.statusOverdue,
+    });
+
+    await _replaceValues(db, 'repairs', 'status', {
+      'Chờ sửa': Repair.statusPending,
+      'Đang sửa': Repair.statusInRepair,
+      'Đã sửa xong': Repair.statusCompleted,
+    });
+
+    await _replaceValues(db, 'rooms', 'room_name', {
+      'Phòng học 101': 'Classroom 101',
+      'Phòng học 102': 'Classroom 102',
+      'Phòng thí nghiệm Lý': 'Physics Lab',
+      'Phòng thí nghiệm Hóa': 'Chemistry Lab',
+      'Phòng Tin học': 'Computer Lab',
+      'Thư viện': 'Library',
+      'Phòng thiết bị': 'Equipment Room',
+    });
+
+    await _replaceValues(db, 'rooms', 'manager', {
+      'Nguyễn Văn A': 'Alex Nguyen',
+      'Trần Thị B': 'Bella Tran',
+      'Lê Văn C': 'Chris Le',
+      'Phạm Thị D': 'Diana Pham',
+      'Hoàng Văn E': 'Eric Hoang',
+      'Vũ Thị F': 'Fiona Vu',
+      'Đỗ Văn G': 'George Do',
+    });
+
+    await _replaceValues(db, 'rooms', 'location', {
+      'Tầng 1, Dãy A': '1st Floor, Block A',
+      'Tầng 2, Dãy B': '2nd Floor, Block B',
+      'Tầng 3, Dãy A': '3rd Floor, Block A',
+      'Tầng 1, Dãy C': '1st Floor, Block C',
+    });
+
+    await _replaceValues(db, 'devices', 'name', {
+      'Máy chiếu Epson EB-X05': 'Epson EB-X05 Projector',
+      'Tivi Samsung 55"': 'Samsung 55" TV',
+      'Loa Marshall Kilburn': 'Marshall Kilburn Speaker',
+      'Máy tính Dell Optiplex': 'Dell Optiplex Computer',
+      'Máy in HP LaserJet': 'HP LaserJet Printer',
+      'Kính hiển vi Olympus': 'Olympus Microscope',
+      'Bộ thí nghiệm Vật lý': 'Physics Experiment Kit',
+      'Bộ thí nghiệm Hóa học': 'Chemistry Experiment Kit',
+      'Quạt trần Panasonic': 'Panasonic Ceiling Fan',
+      'Máy lạnh Daikin': 'Daikin Air Conditioner',
+      'Bóng đá Molten': 'Molten Soccer Ball',
+      'Bảng điện tử Samsung': 'Samsung Interactive Board',
+    });
+  }
+
+  Future<void> _replaceValues(
+    Database db,
+    String table,
+    String column,
+    Map<String, String> values,
+  ) async {
+    for (final entry in values.entries) {
+      await db.update(
+        table,
+        {column: entry.value},
+        where: '$column = ?',
+        whereArgs: [entry.key],
+      );
+    }
   }
 
   // ==================== DEVICE OPERATIONS ====================
@@ -122,19 +252,34 @@ class DatabaseHelper {
 
   Future<List<Device>> getDevicesByRoom(int roomId) async {
     final db = await database;
-    final result = await db.query('devices', where: 'room_id = ?', whereArgs: [roomId], orderBy: 'name ASC');
+    final result = await db.query(
+      'devices',
+      where: 'room_id = ?',
+      whereArgs: [roomId],
+      orderBy: 'name ASC',
+    );
     return result.map((map) => Device.fromMap(map)).toList();
   }
 
   Future<List<Device>> getDevicesByCategory(String category) async {
     final db = await database;
-    final result = await db.query('devices', where: 'category = ?', whereArgs: [category], orderBy: 'name ASC');
+    final result = await db.query(
+      'devices',
+      where: 'category = ?',
+      whereArgs: [category],
+      orderBy: 'name ASC',
+    );
     return result.map((map) => Device.fromMap(map)).toList();
   }
 
   Future<List<Device>> getDevicesByStatus(String status) async {
     final db = await database;
-    final result = await db.query('devices', where: 'status = ?', whereArgs: [status], orderBy: 'name ASC');
+    final result = await db.query(
+      'devices',
+      where: 'status = ?',
+      whereArgs: [status],
+      orderBy: 'name ASC',
+    );
     return result.map((map) => Device.fromMap(map)).toList();
   }
 
@@ -235,25 +380,31 @@ class DatabaseHelper {
 
   Future<List<Borrow>> getActiveBorrows() async {
     final db = await database;
-    final result = await db.rawQuery('''
+    final result = await db.rawQuery(
+      '''
       SELECT b.*, d.name as device_name, d.code as device_code
       FROM borrows b
       LEFT JOIN devices d ON b.device_id = d.id
-      WHERE b.status = 'Đang mượn'
+      WHERE b.status = ?
       ORDER BY b.borrow_date DESC
-    ''');
+    ''',
+      [Borrow.statusBorrowed],
+    );
     return result.map((map) => Borrow.fromMap(map)).toList();
   }
 
   Future<List<Borrow>> getBorrowHistory() async {
     final db = await database;
-    final result = await db.rawQuery('''
+    final result = await db.rawQuery(
+      '''
       SELECT b.*, d.name as device_name, d.code as device_code
       FROM borrows b
       LEFT JOIN devices d ON b.device_id = d.id
-      WHERE b.status != 'Đang mượn'
+      WHERE b.status != ?
       ORDER BY b.return_date DESC
-    ''');
+    ''',
+      [Borrow.statusBorrowed],
+    );
     return result.map((map) => Borrow.fromMap(map)).toList();
   }
 
@@ -292,13 +443,16 @@ class DatabaseHelper {
 
   Future<List<Repair>> getActiveRepairs() async {
     final db = await database;
-    final result = await db.rawQuery('''
+    final result = await db.rawQuery(
+      '''
       SELECT r.*, d.name as device_name, d.code as device_code
       FROM repairs r
       LEFT JOIN devices d ON r.device_id = d.id
-      WHERE r.status != 'Đã sửa xong'
+      WHERE r.status != ?
       ORDER BY r.report_date DESC
-    ''');
+    ''',
+      [Repair.statusCompleted],
+    );
     return result.map((map) => Repair.fromMap(map)).toList();
   }
 
@@ -307,13 +461,33 @@ class DatabaseHelper {
   Future<Map<String, int>> getDeviceStats() async {
     final db = await database;
 
-    final total = await db.rawQuery('SELECT COALESCE(SUM(quantity), 0) as total FROM devices');
-    final active = await db.rawQuery("SELECT COALESCE(SUM(quantity), 0) as total FROM devices WHERE status = 'Hoạt động tốt'");
-    final inUse = await db.rawQuery("SELECT COALESCE(SUM(quantity), 0) as total FROM devices WHERE status = 'Đang sử dụng'");
-    final broken = await db.rawQuery("SELECT COALESCE(SUM(quantity), 0) as total FROM devices WHERE status = 'Hỏng'");
-    final repairing = await db.rawQuery("SELECT COALESCE(SUM(quantity), 0) as total FROM devices WHERE status = 'Đang sửa chữa'");
-    final disposed = await db.rawQuery("SELECT COALESCE(SUM(quantity), 0) as total FROM devices WHERE status = 'Thanh lý'");
-    final borrowing = await db.rawQuery("SELECT COALESCE(SUM(quantity), 0) as total FROM borrows WHERE status = 'Đang mượn'");
+    final total = await db.rawQuery(
+      'SELECT COALESCE(SUM(quantity), 0) as total FROM devices',
+    );
+    final active = await db.rawQuery(
+      'SELECT COALESCE(SUM(quantity), 0) as total FROM devices WHERE status = ?',
+      [Device.statusAvailable],
+    );
+    final inUse = await db.rawQuery(
+      'SELECT COALESCE(SUM(quantity), 0) as total FROM devices WHERE status = ?',
+      [Device.statusInUse],
+    );
+    final broken = await db.rawQuery(
+      'SELECT COALESCE(SUM(quantity), 0) as total FROM devices WHERE status = ?',
+      [Device.statusBroken],
+    );
+    final repairing = await db.rawQuery(
+      'SELECT COALESCE(SUM(quantity), 0) as total FROM devices WHERE status = ?',
+      [Device.statusUnderRepair],
+    );
+    final disposed = await db.rawQuery(
+      'SELECT COALESCE(SUM(quantity), 0) as total FROM devices WHERE status = ?',
+      [Device.statusDisposed],
+    );
+    final borrowing = await db.rawQuery(
+      'SELECT COALESCE(SUM(quantity), 0) as total FROM borrows WHERE status = ?',
+      [Borrow.statusBorrowed],
+    );
 
     return {
       'total': (total.first['total'] as num).toInt(),

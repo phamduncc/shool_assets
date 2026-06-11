@@ -49,11 +49,14 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
   void _filterDevices() {
     _filteredDevices = _devices.where((device) {
-      final matchesSearch = _searchQuery.isEmpty ||
+      final matchesSearch =
+          _searchQuery.isEmpty ||
           device.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           device.code.toLowerCase().contains(_searchQuery.toLowerCase());
-      final matchesCategory = _selectedCategory == null || device.category == _selectedCategory;
-      final matchesRoom = _selectedRoomId == null || device.roomId == _selectedRoomId;
+      final matchesCategory =
+          _selectedCategory == null || device.category == _selectedCategory;
+      final matchesRoom =
+          _selectedRoomId == null || device.roomId == _selectedRoomId;
       return matchesSearch && matchesCategory && matchesRoom;
     }).toList();
   }
@@ -62,7 +65,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: GradientAppBar(
-        title: 'Thiết bị',
+        title: 'Devices',
         showBackButton: false,
         actions: [
           IconButton(
@@ -76,7 +79,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
           : Column(
               children: [
                 SearchBarWidget(
-                  hintText: 'Tìm kiếm thiết bị...',
+                  hintText: 'Search devices...',
                   controller: _searchController,
                   onChanged: (query) {
                     setState(() {
@@ -91,9 +94,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
                   child: _filteredDevices.isEmpty
                       ? EmptyStateWidget(
                           icon: Icons.devices,
-                          title: 'Chưa có thiết bị',
-                          subtitle: 'Nhấn nút + để thêm thiết bị mới',
-                          actionLabel: 'Thêm thiết bị',
+                          title: 'No devices yet',
+                          subtitle: 'Tap + to add a new device',
+                          actionLabel: 'Add Device',
                           onAction: () => _showAddEditDialog(),
                         )
                       : RefreshIndicator(
@@ -125,7 +128,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: Chip(
-                label: Text(_selectedCategory!, style: const TextStyle(fontSize: 12)),
+                label: Text(
+                  _selectedCategory!,
+                  style: const TextStyle(fontSize: 12),
+                ),
                 deleteIcon: const Icon(Icons.close, size: 16),
                 onDeleted: () {
                   setState(() {
@@ -134,13 +140,20 @@ class _DeviceScreenState extends State<DeviceScreen> {
                   });
                 },
                 backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
               ),
             ),
           if (_selectedRoomId != null)
             Chip(
               label: Text(
-                _rooms.firstWhere((r) => r.id == _selectedRoomId, orElse: () => Room(roomName: '', roomCode: '')).roomName,
+                _rooms
+                    .firstWhere(
+                      (r) => r.id == _selectedRoomId,
+                      orElse: () => Room(roomName: '', roomCode: ''),
+                    )
+                    .roomName,
                 style: const TextStyle(fontSize: 12),
               ),
               deleteIcon: const Icon(Icons.close, size: 16),
@@ -151,7 +164,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
                 });
               },
               backgroundColor: AppTheme.accentColor.withValues(alpha: 0.1),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
             ),
         ],
       ),
@@ -160,7 +175,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
   Widget _buildDeviceCard(Device device) {
     final room = device.roomId != null
-        ? _rooms.firstWhere((r) => r.id == device.roomId, orElse: () => Room(roomName: 'Không xác định', roomCode: ''))
+        ? _rooms.firstWhere(
+            (r) => r.id == device.roomId,
+            orElse: () => Room(roomName: 'Unknown', roomCode: ''),
+          )
         : null;
 
     return Container(
@@ -183,7 +201,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.getStatusColor(device.status).withValues(alpha: 0.1),
+                    color: AppTheme.getStatusColor(
+                      device.status,
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
@@ -206,7 +226,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${device.code} • SL: ${device.quantity}',
+                        '${device.code} • Qty: ${device.quantity}',
                         style: const TextStyle(
                           color: AppTheme.textSecondary,
                           fontSize: 12,
@@ -257,7 +277,13 @@ class _DeviceScreenState extends State<DeviceScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Bộ lọc', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Filters',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       TextButton(
                         onPressed: () {
                           setSheetState(() {
@@ -265,12 +291,15 @@ class _DeviceScreenState extends State<DeviceScreen> {
                             tempRoomId = null;
                           });
                         },
-                        child: const Text('Xóa bộ lọc'),
+                        child: const Text('Clear filters'),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Loại thiết bị', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Device Type',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -285,13 +314,18 @@ class _DeviceScreenState extends State<DeviceScreen> {
                             tempCategory = selected ? cat : null;
                           });
                         },
-                        selectedColor: AppTheme.primaryColor.withValues(alpha: 0.15),
+                        selectedColor: AppTheme.primaryColor.withValues(
+                          alpha: 0.15,
+                        ),
                         checkmarkColor: AppTheme.primaryColor,
                       );
                     }).toList(),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Phòng', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Room',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -306,7 +340,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
                             tempRoomId = selected ? room.id : null;
                           });
                         },
-                        selectedColor: AppTheme.accentColor.withValues(alpha: 0.15),
+                        selectedColor: AppTheme.accentColor.withValues(
+                          alpha: 0.15,
+                        ),
                         checkmarkColor: AppTheme.accentColor,
                       );
                     }).toList(),
@@ -323,7 +359,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                         });
                         Navigator.pop(context);
                       },
-                      child: const Text('Áp dụng'),
+                      child: const Text('Apply'),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -337,7 +373,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
   }
 
   void _showDetailSheet(Device device, Room? room) {
-    final formatter = NumberFormat('#,###', 'vi_VN');
+    final formatter = NumberFormat('#,###', 'en_US');
 
     showModalBottomSheet(
       context: context,
@@ -374,7 +410,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppTheme.getStatusColor(device.status).withValues(alpha: 0.1),
+                          color: AppTheme.getStatusColor(
+                            device.status,
+                          ).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Icon(
@@ -390,12 +428,17 @@ class _DeviceScreenState extends State<DeviceScreen> {
                           children: [
                             Text(
                               device.name,
-                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Mã: ${device.code}',
-                              style: const TextStyle(color: AppTheme.textSecondary),
+                              'Code: ${device.code}',
+                              style: const TextStyle(
+                                color: AppTheme.textSecondary,
+                              ),
                             ),
                           ],
                         ),
@@ -404,15 +447,31 @@ class _DeviceScreenState extends State<DeviceScreen> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  _buildDetailRow(Icons.category, 'Loại', device.category),
-                  _buildDetailRow(Icons.meeting_room, 'Phòng', room?.roomName ?? 'Chưa phân phòng'),
-                  _buildDetailRow(Icons.numbers, 'Số lượng', '${device.quantity}'),
+                  _buildDetailRow(Icons.category, 'Type', device.category),
+                  _buildDetailRow(
+                    Icons.meeting_room,
+                    'Room',
+                    room?.roomName ?? 'Unassigned',
+                  ),
+                  _buildDetailRow(
+                    Icons.numbers,
+                    'Quantity',
+                    '${device.quantity}',
+                  ),
                   if (device.purchaseDate != null)
-                    _buildDetailRow(Icons.calendar_today, 'Ngày mua', device.purchaseDate!),
+                    _buildDetailRow(
+                      Icons.calendar_today,
+                      'Purchase Date',
+                      device.purchaseDate!,
+                    ),
                   if (device.price != null)
-                    _buildDetailRow(Icons.attach_money, 'Giá trị', '${formatter.format(device.price)} VNĐ'),
+                    _buildDetailRow(
+                      Icons.attach_money,
+                      'Value',
+                      '${formatter.format(device.price)} VND',
+                    ),
                   if (device.note != null && device.note!.isNotEmpty)
-                    _buildDetailRow(Icons.note, 'Ghi chú', device.note!),
+                    _buildDetailRow(Icons.note, 'Notes', device.note!),
                   const SizedBox(height: 24),
                   Row(
                     children: [
@@ -423,7 +482,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                             _showAddEditDialog(device: device);
                           },
                           icon: const Icon(Icons.edit),
-                          label: const Text('Sửa'),
+                          label: const Text('Edit'),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -431,7 +490,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                         child: ElevatedButton.icon(
                           onPressed: () => _deleteDevice(device),
                           icon: const Icon(Icons.delete),
-                          label: const Text('Xóa'),
+                          label: const Text('Delete'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.errorColor,
                           ),
@@ -479,8 +538,12 @@ class _DeviceScreenState extends State<DeviceScreen> {
     final isEdit = device != null;
     final nameController = TextEditingController(text: device?.name ?? '');
     final codeController = TextEditingController(text: device?.code ?? '');
-    final quantityController = TextEditingController(text: device?.quantity.toString() ?? '1');
-    final priceController = TextEditingController(text: device?.price?.toString() ?? '');
+    final quantityController = TextEditingController(
+      text: device?.quantity.toString() ?? '1',
+    );
+    final priceController = TextEditingController(
+      text: device?.price?.toString() ?? '',
+    );
     final noteController = TextEditingController(text: device?.note ?? '');
 
     String selectedCategory = device?.category ?? Device.categories.first;
@@ -496,7 +559,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: Text(isEdit ? 'Sửa thiết bị' : 'Thêm thiết bị'),
+              title: Text(isEdit ? 'Edit Device' : 'Add Device'),
               content: SizedBox(
                 width: double.maxFinite,
                 child: Form(
@@ -507,44 +570,69 @@ class _DeviceScreenState extends State<DeviceScreen> {
                       children: [
                         TextFormField(
                           controller: nameController,
-                          decoration: const InputDecoration(labelText: 'Tên thiết bị *'),
-                          validator: (v) => v?.isEmpty ?? true ? 'Vui lòng nhập tên' : null,
+                          decoration: const InputDecoration(
+                            labelText: 'Device Name *',
+                          ),
+                          validator: (v) =>
+                              v?.isEmpty ?? true ? 'Please enter a name' : null,
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: codeController,
-                          decoration: const InputDecoration(labelText: 'Mã thiết bị *'),
-                          validator: (v) => v?.isEmpty ?? true ? 'Vui lòng nhập mã' : null,
+                          decoration: const InputDecoration(
+                            labelText: 'Device Code *',
+                          ),
+                          validator: (v) =>
+                              v?.isEmpty ?? true ? 'Please enter a code' : null,
                         ),
                         const SizedBox(height: 12),
                         DropdownButtonFormField<String>(
                           initialValue: selectedCategory,
-                          decoration: const InputDecoration(labelText: 'Loại thiết bị'),
+                          decoration: const InputDecoration(
+                            labelText: 'Device Type',
+                          ),
                           items: Device.categories.map((cat) {
-                            return DropdownMenuItem(value: cat, child: Text(cat));
+                            return DropdownMenuItem(
+                              value: cat,
+                              child: Text(cat),
+                            );
                           }).toList(),
-                          onChanged: (val) => setDialogState(() => selectedCategory = val!),
+                          onChanged: (val) =>
+                              setDialogState(() => selectedCategory = val!),
                         ),
                         const SizedBox(height: 12),
                         DropdownButtonFormField<int?>(
                           initialValue: selectedRoomId,
-                          decoration: const InputDecoration(labelText: 'Phòng'),
+                          decoration: const InputDecoration(labelText: 'Room'),
                           items: [
-                            const DropdownMenuItem<int?>(value: null, child: Text('Chưa phân phòng')),
+                            const DropdownMenuItem<int?>(
+                              value: null,
+                              child: Text('Unassigned'),
+                            ),
                             ..._rooms.map((room) {
-                              return DropdownMenuItem<int?>(value: room.id, child: Text(room.roomName));
+                              return DropdownMenuItem<int?>(
+                                value: room.id,
+                                child: Text(room.roomName),
+                              );
                             }),
                           ],
-                          onChanged: (val) => setDialogState(() => selectedRoomId = val),
+                          onChanged: (val) =>
+                              setDialogState(() => selectedRoomId = val),
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: quantityController,
-                          decoration: const InputDecoration(labelText: 'Số lượng'),
+                          decoration: const InputDecoration(
+                            labelText: 'Quantity',
+                          ),
                           keyboardType: TextInputType.number,
                           validator: (v) {
-                            if (v?.isEmpty ?? true) return 'Vui lòng nhập số lượng';
-                            if (int.tryParse(v!) == null || int.parse(v) < 1) return 'Số lượng không hợp lệ';
+                            if (v?.isEmpty ?? true) {
+                              return 'Please enter a quantity';
+                            }
+                            if (int.tryParse(v!) == null || int.parse(v) < 1) {
+                              return 'Invalid quantity';
+                            }
                             return null;
                           },
                         ),
@@ -553,25 +641,31 @@ class _DeviceScreenState extends State<DeviceScreen> {
                           onTap: () async {
                             final date = await showDatePicker(
                               context: context,
-                              initialDate: selectedDate != null ? DateTime.parse(selectedDate!) : DateTime.now(),
+                              initialDate: selectedDate != null
+                                  ? DateTime.parse(selectedDate!)
+                                  : DateTime.now(),
                               firstDate: DateTime(2000),
                               lastDate: DateTime.now(),
                             );
                             if (date != null) {
                               setDialogState(() {
-                                selectedDate = DateFormat('yyyy-MM-dd').format(date);
+                                selectedDate = DateFormat(
+                                  'yyyy-MM-dd',
+                                ).format(date);
                               });
                             }
                           },
                           child: InputDecorator(
                             decoration: const InputDecoration(
-                              labelText: 'Ngày mua',
+                              labelText: 'Purchase Date',
                               suffixIcon: Icon(Icons.calendar_today),
                             ),
                             child: Text(
-                              selectedDate ?? 'Chọn ngày',
+                              selectedDate ?? 'Select date',
                               style: TextStyle(
-                                color: selectedDate != null ? AppTheme.textPrimary : AppTheme.textHint,
+                                color: selectedDate != null
+                                    ? AppTheme.textPrimary
+                                    : AppTheme.textHint,
                               ),
                             ),
                           ),
@@ -579,22 +673,27 @@ class _DeviceScreenState extends State<DeviceScreen> {
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: priceController,
-                          decoration: const InputDecoration(labelText: 'Giá trị (VNĐ)'),
+                          decoration: const InputDecoration(
+                            labelText: 'Value (VND)',
+                          ),
                           keyboardType: TextInputType.number,
                         ),
                         const SizedBox(height: 12),
                         DropdownButtonFormField<String>(
                           initialValue: selectedStatus,
-                          decoration: const InputDecoration(labelText: 'Tình trạng'),
+                          decoration: const InputDecoration(
+                            labelText: 'Status',
+                          ),
                           items: Device.statuses.map((s) {
                             return DropdownMenuItem(value: s, child: Text(s));
                           }).toList(),
-                          onChanged: (val) => setDialogState(() => selectedStatus = val!),
+                          onChanged: (val) =>
+                              setDialogState(() => selectedStatus = val!),
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: noteController,
-                          decoration: const InputDecoration(labelText: 'Ghi chú'),
+                          decoration: const InputDecoration(labelText: 'Notes'),
                           maxLines: 2,
                         ),
                       ],
@@ -605,7 +704,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Hủy'),
+                  child: const Text('Cancel'),
                 ),
                 ElevatedButton(
                   onPressed: () async {
@@ -618,9 +717,13 @@ class _DeviceScreenState extends State<DeviceScreen> {
                         roomId: selectedRoomId,
                         quantity: int.parse(quantityController.text),
                         purchaseDate: selectedDate,
-                        price: priceController.text.isNotEmpty ? double.tryParse(priceController.text) : null,
+                        price: priceController.text.isNotEmpty
+                            ? double.tryParse(priceController.text)
+                            : null,
                         status: selectedStatus,
-                        note: noteController.text.trim().isEmpty ? null : noteController.text.trim(),
+                        note: noteController.text.trim().isEmpty
+                            ? null
+                            : noteController.text.trim(),
                       );
 
                       try {
@@ -629,23 +732,33 @@ class _DeviceScreenState extends State<DeviceScreen> {
                         } else {
                           await DatabaseHelper.instance.insertDevice(newDevice);
                         }
-                        if (mounted) {
-                          Navigator.pop(context);
-                          _loadData();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(isEdit ? 'Đã cập nhật thiết bị' : 'Đã thêm thiết bị')),
-                          );
+                        if (!context.mounted) {
+                          return;
                         }
+                        final messenger = ScaffoldMessenger.of(context);
+                        Navigator.pop(context);
+                        _loadData();
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              isEdit ? 'Device updated' : 'Device added',
+                            ),
+                          ),
+                        );
                       } catch (e) {
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Lỗi: $e'), backgroundColor: AppTheme.errorColor),
-                          );
+                        if (!context.mounted) {
+                          return;
                         }
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Error: $e'),
+                            backgroundColor: AppTheme.errorColor,
+                          ),
+                        );
                       }
                     }
                   },
-                  child: Text(isEdit ? 'Cập nhật' : 'Thêm'),
+                  child: Text(isEdit ? 'Update' : 'Add'),
                 ),
               ],
             );
@@ -658,9 +771,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
   Future<void> _deleteDevice(Device device) async {
     final confirm = await ConfirmDialog.show(
       context,
-      title: 'Xóa thiết bị',
-      content: 'Bạn có chắc chắn muốn xóa "${device.name}"?',
-      confirmText: 'Xóa',
+      title: 'Delete Device',
+      content: 'Are you sure you want to delete "${device.name}"?',
+      confirmText: 'Delete',
       confirmColor: AppTheme.errorColor,
     );
 
@@ -669,9 +782,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
       if (mounted) {
         Navigator.pop(context);
         _loadData();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã xóa thiết bị')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Device deleted')));
       }
     }
   }

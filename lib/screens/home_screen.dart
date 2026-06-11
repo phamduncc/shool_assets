@@ -14,7 +14,8 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
   Map<String, int> _stats = {};
   List<Borrow> _recentBorrows = [];
   List<Repair> _activeRepairs = [];
@@ -88,9 +89,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       automaticallyImplyLeading: false,
       flexibleSpace: FlexibleSpaceBar(
         background: Container(
-          decoration: const BoxDecoration(
-            gradient: AppTheme.headerGradient,
-          ),
+          decoration: const BoxDecoration(gradient: AppTheme.headerGradient),
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -127,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                             SizedBox(height: 4),
                             Text(
-                              'Quản lý thiết bị trường học',
+                              'School equipment management',
                               style: TextStyle(
                                 color: Colors.white70,
                                 fontSize: 14,
@@ -162,28 +161,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           childAspectRatio: 1.3,
           children: [
             StatCard(
-              title: 'Tổng thiết bị',
+              title: 'Total Devices',
               value: '${_stats['total'] ?? 0}',
               icon: Icons.devices,
               gradient: AppTheme.cardGradient1,
               onTap: () => widget.onNavigate?.call(1),
             ),
             StatCard(
-              title: 'Đang mượn',
+              title: 'Borrowed',
               value: '${_stats['borrowing'] ?? 0}',
               icon: Icons.swap_horiz,
               gradient: AppTheme.cardGradient2,
               onTap: () => widget.onNavigate?.call(3),
             ),
             StatCard(
-              title: 'Thiết bị hỏng',
+              title: 'Broken Devices',
               value: '${_stats['broken'] ?? 0}',
               icon: Icons.error_outline,
               gradient: AppTheme.cardGradient3,
               onTap: () => widget.onNavigate?.call(4),
             ),
             StatCard(
-              title: 'Đang sửa chữa',
+              title: 'Under Repair',
               value: '${_stats['repairing'] ?? 0}',
               icon: Icons.build,
               gradient: AppTheme.cardGradient4,
@@ -201,27 +200,27 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(title: 'Thao tác nhanh'),
+          const SectionHeader(title: 'Quick Actions'),
           const SizedBox(height: 8),
           Row(
             children: [
               _buildActionChip(
                 icon: Icons.add_circle_outline,
-                label: 'Thêm thiết bị',
+                label: 'Add Device',
                 color: AppTheme.primaryColor,
                 onTap: () => widget.onNavigate?.call(1),
               ),
               const SizedBox(width: 8),
               _buildActionChip(
                 icon: Icons.swap_horiz,
-                label: 'Mượn / Trả',
+                label: 'Borrow / Return',
                 color: AppTheme.accentColor,
                 onTap: () => widget.onNavigate?.call(3),
               ),
               const SizedBox(width: 8),
               _buildActionChip(
                 icon: Icons.bar_chart,
-                label: 'Thống kê',
+                label: 'Statistics',
                 color: AppTheme.warningColor,
                 onTap: () => widget.onNavigate?.call(5),
               ),
@@ -275,8 +274,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
-            title: 'Đang mượn',
-            actionText: 'Xem tất cả',
+            title: 'Borrowed',
+            actionText: 'View All',
             onAction: () => widget.onNavigate?.call(3),
           ),
           ListView.builder(
@@ -302,7 +301,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         color: AppTheme.accentColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.swap_horiz, color: AppTheme.accentColor, size: 20),
+                      child: const Icon(
+                        Icons.swap_horiz,
+                        color: AppTheme.accentColor,
+                        size: 20,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -310,7 +313,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            borrow.deviceName ?? 'Thiết bị #${borrow.deviceId}',
+                            borrow.deviceName ?? 'Device #${borrow.deviceId}',
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
@@ -318,7 +321,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${borrow.teacherName} • SL: ${borrow.quantity}',
+                            '${borrow.teacherName} • Qty: ${borrow.quantity}',
                             style: const TextStyle(
                               color: AppTheme.textSecondary,
                               fontSize: 12,
@@ -345,8 +348,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
-            title: 'Đang sửa chữa',
-            actionText: 'Xem tất cả',
+            title: 'Under Repair',
+            actionText: 'View All',
             onAction: () => widget.onNavigate?.call(4),
           ),
           ListView.builder(
@@ -372,7 +375,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         color: AppTheme.warningColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.build, color: AppTheme.warningColor, size: 20),
+                      child: const Icon(
+                        Icons.build,
+                        color: AppTheme.warningColor,
+                        size: 20,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -380,7 +387,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            repair.deviceName ?? 'Thiết bị #${repair.deviceId}',
+                            repair.deviceName ?? 'Device #${repair.deviceId}',
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14,

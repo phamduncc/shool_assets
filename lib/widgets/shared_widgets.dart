@@ -77,11 +77,7 @@ class StatusBadge extends StatelessWidget {
   final String status;
   final double fontSize;
 
-  const StatusBadge({
-    super.key,
-    required this.status,
-    this.fontSize = 12,
-  });
+  const StatusBadge({super.key, required this.status, this.fontSize = 12});
 
   @override
   Widget build(BuildContext context) {
@@ -236,14 +232,13 @@ class GradientAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => Size.fromHeight(bottom != null ? kToolbarHeight + 56 : kToolbarHeight);
+  Size get preferredSize =>
+      Size.fromHeight(bottom != null ? kToolbarHeight + 56 : kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: AppTheme.headerGradient,
-      ),
+      decoration: const BoxDecoration(gradient: AppTheme.headerGradient),
       child: AppBar(
         title: Text(title),
         actions: actions,
@@ -287,7 +282,10 @@ class SearchBarWidget extends StatelessWidget {
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
         ),
       ),
     );
@@ -305,8 +303,8 @@ class ConfirmDialog extends StatelessWidget {
     super.key,
     required this.title,
     required this.content,
-    this.confirmText = 'Xác nhận',
-    this.cancelText = 'Hủy',
+    this.confirmText = 'Confirm',
+    this.cancelText = 'Cancel',
     this.confirmColor,
   });
 
@@ -314,8 +312,8 @@ class ConfirmDialog extends StatelessWidget {
     BuildContext context, {
     required String title,
     required String content,
-    String confirmText = 'Xác nhận',
-    String cancelText = 'Hủy',
+    String confirmText = 'Confirm',
+    String cancelText = 'Cancel',
     Color? confirmColor,
   }) {
     return showDialog<bool>(

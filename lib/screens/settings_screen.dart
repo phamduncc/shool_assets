@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../helpers/database_helper.dart';
+import '../models/device_model.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -9,10 +10,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const GradientAppBar(
-        title: 'Cài đặt',
-        showBackButton: false,
-      ),
+      appBar: const GradientAppBar(title: 'Settings', showBackButton: false),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -20,39 +18,33 @@ class SettingsScreen extends StatelessWidget {
           children: [
             _buildAppInfoCard(),
             const SizedBox(height: 16),
-            _buildSection(
-              'Dữ liệu',
-              [
-                _buildSettingTile(
-                  context,
-                  icon: Icons.add_box_outlined,
-                  title: 'Thêm dữ liệu mẫu',
-                  subtitle: 'Thêm một số thiết bị mẫu để trải nghiệm',
-                  onTap: () => _addSampleData(context),
-                ),
-                _buildSettingTile(
-                  context,
-                  icon: Icons.delete_sweep,
-                  title: 'Xóa toàn bộ dữ liệu',
-                  subtitle: 'Xóa hết thiết bị, phiếu mượn, sửa chữa',
-                  color: AppTheme.errorColor,
-                  onTap: () => _clearAllData(context),
-                ),
-              ],
-            ),
+            _buildSection('Data', [
+              _buildSettingTile(
+                context,
+                icon: Icons.add_box_outlined,
+                title: 'Add Sample Data',
+                subtitle: 'Add sample devices to try the app',
+                onTap: () => _addSampleData(context),
+              ),
+              _buildSettingTile(
+                context,
+                icon: Icons.delete_sweep,
+                title: 'Clear All Data',
+                subtitle: 'Delete devices, borrow records, and repairs',
+                color: AppTheme.errorColor,
+                onTap: () => _clearAllData(context),
+              ),
+            ]),
             const SizedBox(height: 16),
-            _buildSection(
-              'Thông tin',
-              [
-                _buildSettingTile(
-                  context,
-                  icon: Icons.info_outline,
-                  title: 'Về ứng dụng',
-                  subtitle: 'School Asset Manager v1.0.0',
-                  onTap: () => _showAboutDialog(context),
-                ),
-              ],
-            ),
+            _buildSection('Information', [
+              _buildSettingTile(
+                context,
+                icon: Icons.info_outline,
+                title: 'About App',
+                subtitle: 'School Asset Manager v1.0.0',
+                onTap: () => _showAboutDialog(context),
+              ),
+            ]),
           ],
         ),
       ),
@@ -76,7 +68,11 @@ class SettingsScreen extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Icon(Icons.school_rounded, color: Colors.white, size: 48),
+            child: const Icon(
+              Icons.school_rounded,
+              color: Colors.white,
+              size: 48,
+            ),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -89,7 +85,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Phiên bản 1.0.0',
+            'Version 1.0.0',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.8),
               fontSize: 14,
@@ -97,7 +93,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Quản lý thiết bị trường học - Offline 100%',
+            'School equipment management - 100% offline',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.7),
               fontSize: 12,
@@ -153,7 +149,10 @@ class SettingsScreen extends StatelessWidget {
         ),
         child: Icon(icon, color: c, size: 22),
       ),
-      title: Text(title, style: TextStyle(fontWeight: FontWeight.w600, color: color)),
+      title: Text(
+        title,
+        style: TextStyle(fontWeight: FontWeight.w600, color: color),
+      ),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
       trailing: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
       onTap: onTap,
@@ -163,30 +162,166 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _addSampleData(BuildContext context) async {
     final confirm = await ConfirmDialog.show(
       context,
-      title: 'Thêm dữ liệu mẫu',
-      content: 'Thêm một số thiết bị mẫu (máy chiếu, máy tính, kính hiển vi...) vào cơ sở dữ liệu?',
-      confirmText: 'Thêm',
+      title: 'Add Sample Data',
+      content:
+          'Add sample devices (projectors, computers, microscopes, and more) to the database?',
+      confirmText: 'Add',
     );
 
     if (confirm == true) {
       final db = DatabaseHelper.instance;
 
       final sampleDevices = [
-        {'name': 'Máy chiếu Epson EB-X05', 'code': 'MC-001', 'category': 'Thiết bị phòng học', 'room_id': 1, 'quantity': 1, 'purchase_date': '2024-01-15', 'price': 12000000.0, 'status': 'Hoạt động tốt'},
-        {'name': 'Máy chiếu Epson EB-X05', 'code': 'MC-002', 'category': 'Thiết bị phòng học', 'room_id': 2, 'quantity': 1, 'purchase_date': '2024-01-15', 'price': 12000000.0, 'status': 'Hoạt động tốt'},
-        {'name': 'Tivi Samsung 55"', 'code': 'TV-001', 'category': 'Thiết bị phòng học', 'room_id': 1, 'quantity': 1, 'purchase_date': '2023-09-01', 'price': 15000000.0, 'status': 'Đang sử dụng'},
-        {'name': 'Loa Marshall Kilburn', 'code': 'LO-001', 'category': 'Thiết bị phòng học', 'room_id': 1, 'quantity': 2, 'purchase_date': '2023-06-15', 'price': 5000000.0, 'status': 'Hoạt động tốt'},
-        {'name': 'Máy tính Dell Optiplex', 'code': 'MT-001', 'category': 'Thiết bị tin học', 'room_id': 5, 'quantity': 20, 'purchase_date': '2023-08-20', 'price': 250000000.0, 'status': 'Đang sử dụng'},
-        {'name': 'Máy in HP LaserJet', 'code': 'MI-001', 'category': 'Thiết bị tin học', 'room_id': 5, 'quantity': 2, 'purchase_date': '2023-08-20', 'price': 8000000.0, 'status': 'Hoạt động tốt'},
-        {'name': 'Kính hiển vi Olympus', 'code': 'KHV-001', 'category': 'Thiết bị phòng thí nghiệm', 'room_id': 3, 'quantity': 15, 'purchase_date': '2024-02-10', 'price': 30000000.0, 'status': 'Hoạt động tốt'},
-        {'name': 'Bộ thí nghiệm Vật lý', 'code': 'BTNVL-001', 'category': 'Thiết bị phòng thí nghiệm', 'room_id': 3, 'quantity': 10, 'purchase_date': '2023-09-01', 'price': 15000000.0, 'status': 'Đang sử dụng'},
-        {'name': 'Bộ thí nghiệm Hóa học', 'code': 'BTNHH-001', 'category': 'Thiết bị phòng thí nghiệm', 'room_id': 4, 'quantity': 10, 'purchase_date': '2023-09-01', 'price': 20000000.0, 'status': 'Hoạt động tốt'},
-        {'name': 'Router TP-Link', 'code': 'RT-001', 'category': 'Thiết bị tin học', 'room_id': 5, 'quantity': 3, 'purchase_date': '2023-06-01', 'price': 3000000.0, 'status': 'Hoạt động tốt'},
-        {'name': 'Quạt trần Panasonic', 'code': 'QT-001', 'category': 'Thiết bị khác', 'room_id': 1, 'quantity': 4, 'purchase_date': '2022-05-10', 'price': 4000000.0, 'status': 'Hỏng'},
-        {'name': 'Máy lạnh Daikin', 'code': 'ML-001', 'category': 'Thiết bị khác', 'room_id': 5, 'quantity': 2, 'purchase_date': '2023-04-15', 'price': 20000000.0, 'status': 'Đang sửa chữa'},
-        {'name': 'Camera Hikvision', 'code': 'CM-001', 'category': 'Thiết bị khác', 'room_id': null, 'quantity': 8, 'purchase_date': '2024-03-01', 'price': 16000000.0, 'status': 'Hoạt động tốt'},
-        {'name': 'Bóng đá Molten', 'code': 'BD-001', 'category': 'Thiết bị thể thao', 'room_id': null, 'quantity': 20, 'purchase_date': '2024-01-05', 'price': 2000000.0, 'status': 'Đang sử dụng'},
-        {'name': 'Bảng điện tử Samsung', 'code': 'BDT-001', 'category': 'Thiết bị phòng học', 'room_id': 2, 'quantity': 1, 'purchase_date': '2024-06-01', 'price': 35000000.0, 'status': 'Thanh lý'},
+        {
+          'name': 'Epson EB-X05 Projector',
+          'code': 'MC-001',
+          'category': Device.categoryClassroom,
+          'room_id': 1,
+          'quantity': 1,
+          'purchase_date': '2024-01-15',
+          'price': 12000000.0,
+          'status': Device.statusAvailable,
+        },
+        {
+          'name': 'Epson EB-X05 Projector',
+          'code': 'MC-002',
+          'category': Device.categoryClassroom,
+          'room_id': 2,
+          'quantity': 1,
+          'purchase_date': '2024-01-15',
+          'price': 12000000.0,
+          'status': Device.statusAvailable,
+        },
+        {
+          'name': 'Samsung 55" TV',
+          'code': 'TV-001',
+          'category': Device.categoryClassroom,
+          'room_id': 1,
+          'quantity': 1,
+          'purchase_date': '2023-09-01',
+          'price': 15000000.0,
+          'status': Device.statusInUse,
+        },
+        {
+          'name': 'Marshall Kilburn Speaker',
+          'code': 'LO-001',
+          'category': Device.categoryClassroom,
+          'room_id': 1,
+          'quantity': 2,
+          'purchase_date': '2023-06-15',
+          'price': 5000000.0,
+          'status': Device.statusAvailable,
+        },
+        {
+          'name': 'Dell Optiplex Computer',
+          'code': 'MT-001',
+          'category': Device.categoryIT,
+          'room_id': 5,
+          'quantity': 20,
+          'purchase_date': '2023-08-20',
+          'price': 250000000.0,
+          'status': Device.statusInUse,
+        },
+        {
+          'name': 'HP LaserJet Printer',
+          'code': 'MI-001',
+          'category': Device.categoryIT,
+          'room_id': 5,
+          'quantity': 2,
+          'purchase_date': '2023-08-20',
+          'price': 8000000.0,
+          'status': Device.statusAvailable,
+        },
+        {
+          'name': 'Olympus Microscope',
+          'code': 'KHV-001',
+          'category': Device.categoryLaboratory,
+          'room_id': 3,
+          'quantity': 15,
+          'purchase_date': '2024-02-10',
+          'price': 30000000.0,
+          'status': Device.statusAvailable,
+        },
+        {
+          'name': 'Physics Experiment Kit',
+          'code': 'BTNVL-001',
+          'category': Device.categoryLaboratory,
+          'room_id': 3,
+          'quantity': 10,
+          'purchase_date': '2023-09-01',
+          'price': 15000000.0,
+          'status': Device.statusInUse,
+        },
+        {
+          'name': 'Chemistry Experiment Kit',
+          'code': 'BTNHH-001',
+          'category': Device.categoryLaboratory,
+          'room_id': 4,
+          'quantity': 10,
+          'purchase_date': '2023-09-01',
+          'price': 20000000.0,
+          'status': Device.statusAvailable,
+        },
+        {
+          'name': 'TP-Link Router',
+          'code': 'RT-001',
+          'category': Device.categoryIT,
+          'room_id': 5,
+          'quantity': 3,
+          'purchase_date': '2023-06-01',
+          'price': 3000000.0,
+          'status': Device.statusAvailable,
+        },
+        {
+          'name': 'Panasonic Ceiling Fan',
+          'code': 'QT-001',
+          'category': Device.categoryOther,
+          'room_id': 1,
+          'quantity': 4,
+          'purchase_date': '2022-05-10',
+          'price': 4000000.0,
+          'status': Device.statusBroken,
+        },
+        {
+          'name': 'Daikin Air Conditioner',
+          'code': 'ML-001',
+          'category': Device.categoryOther,
+          'room_id': 5,
+          'quantity': 2,
+          'purchase_date': '2023-04-15',
+          'price': 20000000.0,
+          'status': Device.statusUnderRepair,
+        },
+        {
+          'name': 'Hikvision Camera',
+          'code': 'CM-001',
+          'category': Device.categoryOther,
+          'room_id': null,
+          'quantity': 8,
+          'purchase_date': '2024-03-01',
+          'price': 16000000.0,
+          'status': Device.statusAvailable,
+        },
+        {
+          'name': 'Molten Soccer Ball',
+          'code': 'BD-001',
+          'category': Device.categorySports,
+          'room_id': null,
+          'quantity': 20,
+          'purchase_date': '2024-01-05',
+          'price': 2000000.0,
+          'status': Device.statusInUse,
+        },
+        {
+          'name': 'Samsung Interactive Board',
+          'code': 'BDT-001',
+          'category': Device.categoryClassroom,
+          'room_id': 2,
+          'quantity': 1,
+          'purchase_date': '2024-06-01',
+          'price': 35000000.0,
+          'status': Device.statusDisposed,
+        },
       ];
 
       try {
@@ -207,13 +342,16 @@ class SettingsScreen extends StatelessWidget {
 
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Đã thêm 15 thiết bị mẫu!')),
+            const SnackBar(content: Text('Added 15 sample devices!')),
           );
         }
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Lỗi: $e. Có thể dữ liệu mẫu đã tồn tại.'), backgroundColor: AppTheme.errorColor),
+            SnackBar(
+              content: Text('Error: $e. Sample data may already exist.'),
+              backgroundColor: AppTheme.errorColor,
+            ),
           );
         }
       }
@@ -223,9 +361,10 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _clearAllData(BuildContext context) async {
     final confirm = await ConfirmDialog.show(
       context,
-      title: 'Xóa toàn bộ dữ liệu',
-      content: 'Bạn có chắc chắn muốn xóa TẤT CẢ dữ liệu? Hành động này không thể hoàn tác!',
-      confirmText: 'Xóa hết',
+      title: 'Clear All Data',
+      content:
+          'Are you sure you want to delete ALL data? This action cannot be undone!',
+      confirmText: 'Delete All',
       confirmColor: AppTheme.errorColor,
     );
 
@@ -237,7 +376,7 @@ class SettingsScreen extends StatelessWidget {
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã xóa toàn bộ dữ liệu thiết bị')),
+          const SnackBar(content: Text('All device data cleared')),
         );
       }
     }
@@ -259,16 +398,16 @@ class SettingsScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Phiên bản: 1.0.0'),
+            Text('Version: 1.0.0'),
             SizedBox(height: 8),
             Text(
-              'Ứng dụng quản lý thiết bị trường học, hoạt động hoàn toàn offline.\n\n'
-              '✓ Quản lý thiết bị, máy móc\n'
-              '✓ Quản lý phòng học\n'
-              '✓ Mượn – Trả thiết bị\n'
-              '✓ Theo dõi sửa chữa\n'
-              '✓ Thống kê biểu đồ\n'
-              '✓ Offline 100% - Không cần internet',
+              'A school equipment management app that works completely offline.\n\n'
+              '✓ Manage devices and equipment\n'
+              '✓ Manage rooms\n'
+              '✓ Borrow and return devices\n'
+              '✓ Track repairs\n'
+              '✓ View chart statistics\n'
+              '✓ 100% offline - no internet required',
               style: TextStyle(fontSize: 13, height: 1.5),
             ),
           ],
@@ -276,7 +415,7 @@ class SettingsScreen extends StatelessWidget {
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Đóng'),
+            child: const Text('Close'),
           ),
         ],
       ),

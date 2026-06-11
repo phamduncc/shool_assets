@@ -39,7 +39,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   Future<void> _loadData() async {
     setState(() => _isLoading = true);
     final stats = await DatabaseHelper.instance.getDeviceStats();
-    final categoryData = await DatabaseHelper.instance.getDeviceCountByCategory();
+    final categoryData = await DatabaseHelper.instance
+        .getDeviceCountByCategory();
     final roomData = await DatabaseHelper.instance.getDeviceCountByRoomStats();
     final statusData = await DatabaseHelper.instance.getDeviceCountByStatus();
 
@@ -55,10 +56,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const GradientAppBar(
-        title: 'Thống kê',
-        showBackButton: false,
-      ),
+      appBar: const GradientAppBar(title: 'Statistics', showBackButton: false),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -89,7 +87,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Tổng quan',
+          'Overview',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
@@ -101,28 +99,61 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           physics: const NeverScrollableScrollPhysics(),
           childAspectRatio: 1.5,
           children: [
-            _buildMiniStatCard('Tổng thiết bị', '${_stats['total'] ?? 0}', Icons.devices, AppTheme.primaryColor),
-            _buildMiniStatCard('Hoạt động tốt', '${_stats['active'] ?? 0}', Icons.check_circle, AppTheme.statusActive),
-            _buildMiniStatCard('Đang sử dụng', '${_stats['inUse'] ?? 0}', Icons.play_circle_filled, AppTheme.statusInUse),
-            _buildMiniStatCard('Thiết bị hỏng', '${_stats['broken'] ?? 0}', Icons.error, AppTheme.statusBroken),
-            _buildMiniStatCard('Đang sửa chữa', '${_stats['repairing'] ?? 0}', Icons.build, AppTheme.statusRepairing),
-            _buildMiniStatCard('Thanh lý', '${_stats['disposed'] ?? 0}', Icons.delete_forever, AppTheme.statusDisposed),
+            _buildMiniStatCard(
+              'Total Devices',
+              '${_stats['total'] ?? 0}',
+              Icons.devices,
+              AppTheme.primaryColor,
+            ),
+            _buildMiniStatCard(
+              'Available',
+              '${_stats['active'] ?? 0}',
+              Icons.check_circle,
+              AppTheme.statusActive,
+            ),
+            _buildMiniStatCard(
+              'In Use',
+              '${_stats['inUse'] ?? 0}',
+              Icons.play_circle_filled,
+              AppTheme.statusInUse,
+            ),
+            _buildMiniStatCard(
+              'Broken Devices',
+              '${_stats['broken'] ?? 0}',
+              Icons.error,
+              AppTheme.statusBroken,
+            ),
+            _buildMiniStatCard(
+              'Under Repair',
+              '${_stats['repairing'] ?? 0}',
+              Icons.build,
+              AppTheme.statusRepairing,
+            ),
+            _buildMiniStatCard(
+              'Disposed',
+              '${_stats['disposed'] ?? 0}',
+              Icons.delete_forever,
+              AppTheme.statusDisposed,
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildMiniStatCard(String title, String value, IconData icon, Color color) {
+  Widget _buildMiniStatCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         boxShadow: AppTheme.cardShadow,
-        border: Border(
-          left: BorderSide(color: color, width: 4),
-        ),
+        border: Border(left: BorderSide(color: color, width: 4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,7 +191,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Widget _buildStatusChart() {
-    final total = _statusData.fold<int>(0, (sum, item) => sum + (item['total'] as num).toInt());
+    final total = _statusData.fold<int>(
+      0,
+      (sum, item) => sum + (item['total'] as num).toInt(),
+    );
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -173,7 +207,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Theo tình trạng',
+            'By Status',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 20),
@@ -205,7 +239,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       centerSpaceRadius: 40,
                     ),
                   )
-                : const Center(child: Text('Chưa có dữ liệu')),
+                : const Center(child: Text('No data yet')),
           ),
           const SizedBox(height: 16),
           ..._statusData.map((item) {
@@ -224,7 +258,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(status, style: const TextStyle(fontSize: 13))),
+                  Expanded(
+                    child: Text(status, style: const TextStyle(fontSize: 13)),
+                  ),
                   Text(
                     '$count',
                     style: const TextStyle(fontWeight: FontWeight.bold),
@@ -250,7 +286,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Theo loại thiết bị',
+            'By Device Type',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 20),
@@ -260,10 +296,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ? BarChart(
                     BarChartData(
                       alignment: BarChartAlignment.spaceAround,
-                      maxY: _categoryData.fold<double>(0, (max, item) {
-                        final val = (item['total'] as num).toDouble();
-                        return val > max ? val : max;
-                      }) * 1.3,
+                      maxY:
+                          _categoryData.fold<double>(0, (max, item) {
+                            final val = (item['total'] as num).toDouble();
+                            return val > max ? val : max;
+                          }) *
+                          1.3,
                       barGroups: _categoryData.asMap().entries.map((entry) {
                         final index = entry.key;
                         final value = (entry.value['total'] as num).toDouble();
@@ -274,7 +312,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                               toY: value,
                               color: _chartColors[index % _chartColors.length],
                               width: 20,
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(6),
+                              ),
                             ),
                           ],
                         );
@@ -287,7 +327,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             getTitlesWidget: (value, meta) {
                               final index = value.toInt();
                               if (index < _categoryData.length) {
-                                final name = (_categoryData[index]['category'] as String).replaceAll('Thiết bị ', '');
+                                final name =
+                                    (_categoryData[index]['category'] as String)
+                                        .replaceAll(' Equipment', '');
                                 return SideTitleWidget(
                                   meta: meta,
                                   child: Text(
@@ -309,13 +351,20 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             getTitlesWidget: (value, meta) {
                               return Text(
                                 value.toInt().toString(),
-                                style: const TextStyle(fontSize: 10, color: AppTheme.textSecondary),
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: AppTheme.textSecondary,
+                                ),
                               );
                             },
                           ),
                         ),
-                        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        topTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        rightTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
                       ),
                       gridData: FlGridData(
                         show: true,
@@ -331,7 +380,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       borderData: FlBorderData(show: false),
                     ),
                   )
-                : const Center(child: Text('Chưa có dữ liệu')),
+                : const Center(child: Text('No data yet')),
           ),
         ],
       ),
@@ -339,7 +388,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Widget _buildRoomChart() {
-    final filteredRoomData = _roomData.where((item) => (item['total'] as num).toInt() > 0).toList();
+    final filteredRoomData = _roomData
+        .where((item) => (item['total'] as num).toInt() > 0)
+        .toList();
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -352,7 +403,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Theo phòng',
+            'By Room',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
@@ -360,7 +411,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             const Center(
               child: Padding(
                 padding: EdgeInsets.all(40),
-                child: Text('Chưa có dữ liệu', style: TextStyle(color: AppTheme.textSecondary)),
+                child: Text(
+                  'No data yet',
+                  style: TextStyle(color: AppTheme.textSecondary),
+                ),
               ),
             )
           else
@@ -387,11 +441,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         Expanded(
                           child: Text(
                             roomName,
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                         Text(
-                          '$count thiết bị',
+                          '$count devices',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,

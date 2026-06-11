@@ -29,7 +29,9 @@ class _RoomScreenState extends State<RoomScreen> {
     final Map<int, int> counts = {};
     for (final room in rooms) {
       if (room.id != null) {
-        counts[room.id!] = await DatabaseHelper.instance.getDeviceCountByRoom(room.id!);
+        counts[room.id!] = await DatabaseHelper.instance.getDeviceCountByRoom(
+          room.id!,
+        );
       }
     }
     setState(() {
@@ -42,30 +44,27 @@ class _RoomScreenState extends State<RoomScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const GradientAppBar(
-        title: 'Phòng',
-        showBackButton: false,
-      ),
+      appBar: const GradientAppBar(title: 'Rooms', showBackButton: false),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _rooms.isEmpty
-              ? EmptyStateWidget(
-                  icon: Icons.meeting_room,
-                  title: 'Chưa có phòng',
-                  subtitle: 'Nhấn nút + để thêm phòng mới',
-                  actionLabel: 'Thêm phòng',
-                  onAction: () => _showAddEditDialog(),
-                )
-              : RefreshIndicator(
-                  onRefresh: _loadData,
-                  child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-                    itemCount: _rooms.length,
-                    itemBuilder: (context, index) {
-                      return _buildRoomCard(_rooms[index]);
-                    },
-                  ),
-                ),
+          ? EmptyStateWidget(
+              icon: Icons.meeting_room,
+              title: 'No rooms yet',
+              subtitle: 'Tap + to add a new room',
+              actionLabel: 'Add Room',
+              onAction: () => _showAddEditDialog(),
+            )
+          : RefreshIndicator(
+              onRefresh: _loadData,
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                itemCount: _rooms.length,
+                itemBuilder: (context, index) {
+                  return _buildRoomCard(_rooms[index]);
+                },
+              ),
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddEditDialog(),
         child: const Icon(Icons.add),
@@ -99,7 +98,11 @@ class _RoomScreenState extends State<RoomScreen> {
                     gradient: AppTheme.primaryGradient,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.meeting_room, color: Colors.white, size: 28),
+                  child: const Icon(
+                    Icons.meeting_room,
+                    color: Colors.white,
+                    size: 28,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -115,7 +118,7 @@ class _RoomScreenState extends State<RoomScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Mã: ${room.roomCode}',
+                        'Code: ${room.roomCode}',
                         style: const TextStyle(
                           color: AppTheme.textSecondary,
                           fontSize: 13,
@@ -126,7 +129,11 @@ class _RoomScreenState extends State<RoomScreen> {
                           padding: const EdgeInsets.only(top: 2),
                           child: Row(
                             children: [
-                              const Icon(Icons.location_on, size: 14, color: AppTheme.textSecondary),
+                              const Icon(
+                                Icons.location_on,
+                                size: 14,
+                                color: AppTheme.textSecondary,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 room.location!,
@@ -143,7 +150,11 @@ class _RoomScreenState extends State<RoomScreen> {
                           padding: const EdgeInsets.only(top: 2),
                           child: Row(
                             children: [
-                              const Icon(Icons.person, size: 14, color: AppTheme.textSecondary),
+                              const Icon(
+                                Icons.person,
+                                size: 14,
+                                color: AppTheme.textSecondary,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 room.manager!,
@@ -159,7 +170,10 @@ class _RoomScreenState extends State<RoomScreen> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: deviceCount > 0
                         ? AppTheme.primaryColor.withValues(alpha: 0.1)
@@ -173,14 +187,18 @@ class _RoomScreenState extends State<RoomScreen> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: deviceCount > 0 ? AppTheme.primaryColor : AppTheme.textSecondary,
+                          color: deviceCount > 0
+                              ? AppTheme.primaryColor
+                              : AppTheme.textSecondary,
                         ),
                       ),
                       Text(
-                        'Thiết bị',
+                        'Devices',
                         style: TextStyle(
                           fontSize: 10,
-                          color: deviceCount > 0 ? AppTheme.primaryColor : AppTheme.textSecondary,
+                          color: deviceCount > 0
+                              ? AppTheme.primaryColor
+                              : AppTheme.textSecondary,
                         ),
                       ),
                     ],
@@ -203,7 +221,9 @@ class _RoomScreenState extends State<RoomScreen> {
       ),
       builder: (context) {
         return FutureBuilder<List<Device>>(
-          future: room.id != null ? DatabaseHelper.instance.getDevicesByRoom(room.id!) : Future.value([]),
+          future: room.id != null
+              ? DatabaseHelper.instance.getDevicesByRoom(room.id!)
+              : Future.value([]),
           builder: (context, snapshot) {
             final devices = snapshot.data ?? [];
 
@@ -238,7 +258,11 @@ class _RoomScreenState extends State<RoomScreen> {
                               gradient: AppTheme.primaryGradient,
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: const Icon(Icons.meeting_room, color: Colors.white, size: 28),
+                            child: const Icon(
+                              Icons.meeting_room,
+                              color: Colors.white,
+                              size: 28,
+                            ),
                           ),
                           const SizedBox(width: 16),
                           Expanded(
@@ -247,11 +271,16 @@ class _RoomScreenState extends State<RoomScreen> {
                               children: [
                                 Text(
                                   room.roomName,
-                                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 Text(
-                                  'Mã: ${room.roomCode}',
-                                  style: const TextStyle(color: AppTheme.textSecondary),
+                                  'Code: ${room.roomCode}',
+                                  style: const TextStyle(
+                                    color: AppTheme.textSecondary,
+                                  ),
                                 ),
                               ],
                             ),
@@ -260,45 +289,74 @@ class _RoomScreenState extends State<RoomScreen> {
                       ),
                       const SizedBox(height: 20),
                       if (room.location != null)
-                        _buildInfoRow(Icons.location_on, 'Vị trí', room.location!),
+                        _buildInfoRow(
+                          Icons.location_on,
+                          'Location',
+                          room.location!,
+                        ),
                       if (room.manager != null)
-                        _buildInfoRow(Icons.person, 'Người phụ trách', room.manager!),
-                      _buildInfoRow(Icons.devices, 'Số thiết bị', '$deviceCount'),
+                        _buildInfoRow(Icons.person, 'Manager', room.manager!),
+                      _buildInfoRow(
+                        Icons.devices,
+                        'Device Count',
+                        '$deviceCount',
+                      ),
                       const Divider(height: 32),
                       if (devices.isNotEmpty) ...[
                         const Text(
-                          'Danh sách thiết bị',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          'Device List',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(height: 12),
-                        ...devices.map((device) => Container(
-                              margin: const EdgeInsets.only(bottom: 8),
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: AppTheme.scaffoldBackground,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    AppTheme.getCategoryIcon(device.category),
-                                    color: AppTheme.getStatusColor(device.status),
-                                    size: 20,
+                        ...devices.map(
+                          (device) => Container(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppTheme.scaffoldBackground,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  AppTheme.getCategoryIcon(device.category),
+                                  color: AppTheme.getStatusColor(device.status),
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        device.name,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Qty: ${device.quantity}',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: AppTheme.textSecondary,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(device.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                                        Text('SL: ${device.quantity}', style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-                                      ],
-                                    ),
-                                  ),
-                                  StatusBadge(status: device.status, fontSize: 10),
-                                ],
-                              ),
-                            )),
+                                ),
+                                StatusBadge(
+                                  status: device.status,
+                                  fontSize: 10,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ],
                       const SizedBox(height: 16),
                       Row(
@@ -310,7 +368,7 @@ class _RoomScreenState extends State<RoomScreen> {
                                 _showAddEditDialog(room: room);
                               },
                               icon: const Icon(Icons.edit),
-                              label: const Text('Sửa'),
+                              label: const Text('Edit'),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -318,8 +376,10 @@ class _RoomScreenState extends State<RoomScreen> {
                             child: ElevatedButton.icon(
                               onPressed: () => _deleteRoom(room),
                               icon: const Icon(Icons.delete),
-                              label: const Text('Xóa'),
-                              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorColor),
+                              label: const Text('Delete'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppTheme.errorColor,
+                              ),
                             ),
                           ),
                         ],
@@ -342,10 +402,17 @@ class _RoomScreenState extends State<RoomScreen> {
         children: [
           Icon(icon, size: 20, color: AppTheme.textSecondary),
           const SizedBox(width: 12),
-          Text('$label:', style: const TextStyle(color: AppTheme.textSecondary)),
+          Text(
+            '$label:',
+            style: const TextStyle(color: AppTheme.textSecondary),
+          ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600), textAlign: TextAlign.right),
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+              textAlign: TextAlign.right,
+            ),
           ),
         ],
       ),
@@ -357,14 +424,16 @@ class _RoomScreenState extends State<RoomScreen> {
     final nameController = TextEditingController(text: room?.roomName ?? '');
     final codeController = TextEditingController(text: room?.roomCode ?? '');
     final managerController = TextEditingController(text: room?.manager ?? '');
-    final locationController = TextEditingController(text: room?.location ?? '');
+    final locationController = TextEditingController(
+      text: room?.location ?? '',
+    );
     final formKey = GlobalKey<FormState>();
 
     await showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text(isEdit ? 'Sửa phòng' : 'Thêm phòng'),
+          title: Text(isEdit ? 'Edit Room' : 'Add Room'),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
@@ -373,24 +442,26 @@ class _RoomScreenState extends State<RoomScreen> {
                 children: [
                   TextFormField(
                     controller: nameController,
-                    decoration: const InputDecoration(labelText: 'Tên phòng *'),
-                    validator: (v) => v?.isEmpty ?? true ? 'Vui lòng nhập tên phòng' : null,
+                    decoration: const InputDecoration(labelText: 'Room Name *'),
+                    validator: (v) =>
+                        v?.isEmpty ?? true ? 'Please enter a room name' : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: codeController,
-                    decoration: const InputDecoration(labelText: 'Mã phòng *'),
-                    validator: (v) => v?.isEmpty ?? true ? 'Vui lòng nhập mã phòng' : null,
+                    decoration: const InputDecoration(labelText: 'Room Code *'),
+                    validator: (v) =>
+                        v?.isEmpty ?? true ? 'Please enter a room code' : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: managerController,
-                    decoration: const InputDecoration(labelText: 'Người phụ trách'),
+                    decoration: const InputDecoration(labelText: 'Manager'),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: locationController,
-                    decoration: const InputDecoration(labelText: 'Vị trí'),
+                    decoration: const InputDecoration(labelText: 'Location'),
                   ),
                 ],
               ),
@@ -399,7 +470,7 @@ class _RoomScreenState extends State<RoomScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy'),
+              child: const Text('Cancel'),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -408,8 +479,12 @@ class _RoomScreenState extends State<RoomScreen> {
                     id: room?.id,
                     roomName: nameController.text.trim(),
                     roomCode: codeController.text.trim(),
-                    manager: managerController.text.trim().isEmpty ? null : managerController.text.trim(),
-                    location: locationController.text.trim().isEmpty ? null : locationController.text.trim(),
+                    manager: managerController.text.trim().isEmpty
+                        ? null
+                        : managerController.text.trim(),
+                    location: locationController.text.trim().isEmpty
+                        ? null
+                        : locationController.text.trim(),
                   );
 
                   try {
@@ -418,23 +493,31 @@ class _RoomScreenState extends State<RoomScreen> {
                     } else {
                       await DatabaseHelper.instance.insertRoom(newRoom);
                     }
-                    if (mounted) {
-                      Navigator.pop(context);
-                      _loadData();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(isEdit ? 'Đã cập nhật phòng' : 'Đã thêm phòng')),
-                      );
+                    if (!context.mounted) {
+                      return;
                     }
+                    final messenger = ScaffoldMessenger.of(context);
+                    Navigator.pop(context);
+                    _loadData();
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(isEdit ? 'Room updated' : 'Room added'),
+                      ),
+                    );
                   } catch (e) {
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Lỗi: $e'), backgroundColor: AppTheme.errorColor),
-                      );
+                    if (!context.mounted) {
+                      return;
                     }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Error: $e'),
+                        backgroundColor: AppTheme.errorColor,
+                      ),
+                    );
                   }
                 }
               },
-              child: Text(isEdit ? 'Cập nhật' : 'Thêm'),
+              child: Text(isEdit ? 'Update' : 'Add'),
             ),
           ],
         );
@@ -445,9 +528,10 @@ class _RoomScreenState extends State<RoomScreen> {
   Future<void> _deleteRoom(Room room) async {
     final confirm = await ConfirmDialog.show(
       context,
-      title: 'Xóa phòng',
-      content: 'Bạn có chắc chắn muốn xóa "${room.roomName}"? Thiết bị trong phòng sẽ không bị xóa.',
-      confirmText: 'Xóa',
+      title: 'Delete Room',
+      content:
+          'Are you sure you want to delete "${room.roomName}"? Devices in this room will not be deleted.',
+      confirmText: 'Delete',
       confirmColor: AppTheme.errorColor,
     );
 
@@ -456,9 +540,9 @@ class _RoomScreenState extends State<RoomScreen> {
       if (mounted) {
         Navigator.pop(context);
         _loadData();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã xóa phòng')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Room deleted')));
       }
     }
   }

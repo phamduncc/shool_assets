@@ -45,13 +45,41 @@ class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
   final List<_NavItem> _navItems = [
-    _NavItem(icon: Icons.home_rounded, activeIcon: Icons.home_rounded, label: 'Trang chủ'),
-    _NavItem(icon: Icons.devices_outlined, activeIcon: Icons.devices, label: 'Thiết bị'),
-    _NavItem(icon: Icons.meeting_room_outlined, activeIcon: Icons.meeting_room, label: 'Phòng'),
-    _NavItem(icon: Icons.swap_horiz_outlined, activeIcon: Icons.swap_horiz, label: 'Mượn/Trả'),
-    _NavItem(icon: Icons.build_outlined, activeIcon: Icons.build, label: 'Sửa chữa'),
-    _NavItem(icon: Icons.bar_chart_outlined, activeIcon: Icons.bar_chart, label: 'Thống kê'),
-    _NavItem(icon: Icons.settings_outlined, activeIcon: Icons.settings, label: 'Cài đặt'),
+    _NavItem(
+      icon: Icons.home_rounded,
+      activeIcon: Icons.home_rounded,
+      label: 'Home',
+    ),
+    _NavItem(
+      icon: Icons.devices_outlined,
+      activeIcon: Icons.devices,
+      label: 'Devices',
+    ),
+    _NavItem(
+      icon: Icons.meeting_room_outlined,
+      activeIcon: Icons.meeting_room,
+      label: 'Rooms',
+    ),
+    _NavItem(
+      icon: Icons.swap_horiz_outlined,
+      activeIcon: Icons.swap_horiz,
+      label: 'Borrow',
+    ),
+    _NavItem(
+      icon: Icons.build_outlined,
+      activeIcon: Icons.build,
+      label: 'Repairs',
+    ),
+    _NavItem(
+      icon: Icons.bar_chart_outlined,
+      activeIcon: Icons.bar_chart,
+      label: 'Stats',
+    ),
+    _NavItem(
+      icon: Icons.settings_outlined,
+      activeIcon: Icons.settings,
+      label: 'Settings',
+    ),
   ];
 
   void _onNavigate(int index) {
@@ -140,7 +168,9 @@ class _MainNavigationState extends State<MainNavigation> {
           vertical: 6,
         ),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primaryColor.withValues(alpha: 0.1) : Colors.transparent,
+          color: isSelected
+              ? AppTheme.primaryColor.withValues(alpha: 0.1)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -148,14 +178,18 @@ class _MainNavigationState extends State<MainNavigation> {
           children: [
             Icon(
               icon,
-              color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
+              color: isSelected
+                  ? AppTheme.primaryColor
+                  : AppTheme.textSecondary,
               size: isSelected ? 24 : 22,
             ),
             const SizedBox(height: 2),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
+                color: isSelected
+                    ? AppTheme.primaryColor
+                    : AppTheme.textSecondary,
                 fontSize: 9,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
@@ -172,9 +206,5 @@ class _NavItem {
   final IconData activeIcon;
   final String label;
 
-  _NavItem({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-  });
+  _NavItem({required this.icon, required this.activeIcon, required this.label});
 }

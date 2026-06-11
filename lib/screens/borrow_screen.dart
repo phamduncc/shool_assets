@@ -13,7 +13,8 @@ class BorrowScreen extends StatefulWidget {
   State<BorrowScreen> createState() => _BorrowScreenState();
 }
 
-class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderStateMixin {
+class _BorrowScreenState extends State<BorrowScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<Borrow> _activeBorrows = [];
   List<Borrow> _historyBorrows = [];
@@ -50,13 +51,13 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: GradientAppBar(
-        title: 'Mượn – Trả',
+        title: 'Borrow & Return',
         showBackButton: false,
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            Tab(text: 'Đang mượn (${_activeBorrows.length})'),
-            Tab(text: 'Lịch sử (${_historyBorrows.length})'),
+            Tab(text: 'Borrowed (${_activeBorrows.length})'),
+            Tab(text: 'History (${_historyBorrows.length})'),
           ],
           indicatorColor: Colors.white,
           labelColor: Colors.white,
@@ -84,8 +85,10 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
     if (borrows.isEmpty) {
       return EmptyStateWidget(
         icon: Icons.swap_horiz,
-        title: isActive ? 'Không có phiếu mượn' : 'Chưa có lịch sử',
-        subtitle: isActive ? 'Nhấn nút + để tạo phiếu mượn mới' : 'Lịch sử mượn trả sẽ hiển thị ở đây',
+        title: isActive ? 'No borrow records' : 'No history yet',
+        subtitle: isActive
+            ? 'Tap + to create a new borrow record'
+            : 'Borrow and return history will appear here',
       );
     }
 
@@ -122,11 +125,15 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.getStatusColor(borrow.status).withValues(alpha: 0.1),
+                    color: AppTheme.getStatusColor(
+                      borrow.status,
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
-                    borrow.status == 'Đang mượn' ? Icons.swap_horiz : Icons.check_circle,
+                    borrow.status == Borrow.statusBorrowed
+                        ? Icons.swap_horiz
+                        : Icons.check_circle,
                     color: AppTheme.getStatusColor(borrow.status),
                     size: 24,
                   ),
@@ -137,7 +144,7 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        borrow.deviceName ?? 'Thiết bị #${borrow.deviceId}',
+                        borrow.deviceName ?? 'Device #${borrow.deviceId}',
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 15,
@@ -146,7 +153,11 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.person, size: 14, color: AppTheme.textSecondary),
+                          const Icon(
+                            Icons.person,
+                            size: 14,
+                            color: AppTheme.textSecondary,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             borrow.teacherName,
@@ -156,10 +167,14 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                             ),
                           ),
                           const SizedBox(width: 12),
-                          const Icon(Icons.numbers, size: 14, color: AppTheme.textSecondary),
+                          const Icon(
+                            Icons.numbers,
+                            size: 14,
+                            color: AppTheme.textSecondary,
+                          ),
                           const SizedBox(width: 4),
                           Text(
-                            'SL: ${borrow.quantity}',
+                            'Qty: ${borrow.quantity}',
                             style: const TextStyle(
                               color: AppTheme.textSecondary,
                               fontSize: 12,
@@ -169,7 +184,7 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Mượn: ${borrow.borrowDate}',
+                        'Borrowed: ${borrow.borrowDate}',
                         style: const TextStyle(
                           color: AppTheme.textSecondary,
                           fontSize: 11,
@@ -216,10 +231,16 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppTheme.getStatusColor(borrow.status).withValues(alpha: 0.1),
+                      color: AppTheme.getStatusColor(
+                        borrow.status,
+                      ).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(Icons.swap_horiz, color: AppTheme.accentColor, size: 28),
+                    child: const Icon(
+                      Icons.swap_horiz,
+                      color: AppTheme.accentColor,
+                      size: 28,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -227,11 +248,19 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          borrow.deviceName ?? 'Thiết bị #${borrow.deviceId}',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          borrow.deviceName ?? 'Device #${borrow.deviceId}',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         if (borrow.deviceCode != null)
-                          Text('Mã: ${borrow.deviceCode}', style: const TextStyle(color: AppTheme.textSecondary)),
+                          Text(
+                            'Code: ${borrow.deviceCode}',
+                            style: const TextStyle(
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -239,11 +268,19 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                 ],
               ),
               const SizedBox(height: 20),
-              _buildInfoRow(Icons.person, 'Giáo viên', borrow.teacherName),
-              _buildInfoRow(Icons.numbers, 'Số lượng', '${borrow.quantity}'),
-              _buildInfoRow(Icons.calendar_today, 'Ngày mượn', borrow.borrowDate),
+              _buildInfoRow(Icons.person, 'Teacher', borrow.teacherName),
+              _buildInfoRow(Icons.numbers, 'Quantity', '${borrow.quantity}'),
+              _buildInfoRow(
+                Icons.calendar_today,
+                'Borrow Date',
+                borrow.borrowDate,
+              ),
               if (borrow.returnDate != null)
-                _buildInfoRow(Icons.event_available, 'Ngày trả', borrow.returnDate!),
+                _buildInfoRow(
+                  Icons.event_available,
+                  'Return Date',
+                  borrow.returnDate!,
+                ),
               const SizedBox(height: 20),
               if (isActive)
                 Row(
@@ -252,7 +289,7 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                       child: ElevatedButton.icon(
                         onPressed: () => _returnDevice(borrow),
                         icon: const Icon(Icons.check),
-                        label: const Text('Trả thiết bị'),
+                        label: const Text('Return Device'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.successColor,
                         ),
@@ -263,7 +300,7 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                       child: ElevatedButton.icon(
                         onPressed: () => _markLateReturn(borrow),
                         icon: const Icon(Icons.warning),
-                        label: const Text('Trả trễ'),
+                        label: const Text('Mark Overdue'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.warningColor,
                         ),
@@ -277,7 +314,7 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                   child: ElevatedButton.icon(
                     onPressed: () => _deleteBorrow(borrow),
                     icon: const Icon(Icons.delete),
-                    label: const Text('Xóa'),
+                    label: const Text('Delete'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.errorColor,
                     ),
@@ -298,7 +335,10 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
         children: [
           Icon(icon, size: 20, color: AppTheme.textSecondary),
           const SizedBox(width: 12),
-          Text('$label:', style: const TextStyle(color: AppTheme.textSecondary)),
+          Text(
+            '$label:',
+            style: const TextStyle(color: AppTheme.textSecondary),
+          ),
           const Spacer(),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],
@@ -310,14 +350,14 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
     final now = DateFormat('yyyy-MM-dd').format(DateTime.now());
     final updated = borrow.copyWith(
       returnDate: now,
-      status: 'Đã trả',
+      status: Borrow.statusReturned,
     );
     await DatabaseHelper.instance.updateBorrow(updated);
     if (mounted) {
       Navigator.pop(context);
       _loadData();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đã trả thiết bị thành công')),
+        const SnackBar(content: Text('Device returned successfully')),
       );
     }
   }
@@ -326,24 +366,24 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
     final now = DateFormat('yyyy-MM-dd').format(DateTime.now());
     final updated = borrow.copyWith(
       returnDate: now,
-      status: 'Trả trễ',
+      status: Borrow.statusOverdue,
     );
     await DatabaseHelper.instance.updateBorrow(updated);
     if (mounted) {
       Navigator.pop(context);
       _loadData();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đã đánh dấu trả trễ')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Marked as overdue')));
     }
   }
 
   Future<void> _deleteBorrow(Borrow borrow) async {
     final confirm = await ConfirmDialog.show(
       context,
-      title: 'Xóa phiếu mượn',
-      content: 'Bạn có chắc chắn muốn xóa phiếu mượn này?',
-      confirmText: 'Xóa',
+      title: 'Delete Borrow Record',
+      content: 'Are you sure you want to delete this borrow record?',
+      confirmText: 'Delete',
       confirmColor: AppTheme.errorColor,
     );
 
@@ -352,9 +392,9 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
       if (mounted) {
         Navigator.pop(context);
         _loadData();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã xóa phiếu mượn')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Borrow record deleted')));
       }
     }
   }
@@ -362,7 +402,9 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
   Future<void> _showAddDialog() async {
     if (_devices.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Chưa có thiết bị nào. Vui lòng thêm thiết bị trước.')),
+        const SnackBar(
+          content: Text('No devices yet. Please add a device first.'),
+        ),
       );
       return;
     }
@@ -379,7 +421,7 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('Tạo phiếu mượn'),
+              title: const Text('Create Borrow Record'),
               content: Form(
                 key: formKey,
                 child: SingleChildScrollView(
@@ -388,30 +430,44 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                     children: [
                       DropdownButtonFormField<int?>(
                         initialValue: selectedDeviceId,
-                        decoration: const InputDecoration(labelText: 'Thiết bị *'),
+                        decoration: const InputDecoration(
+                          labelText: 'Device *',
+                        ),
                         items: _devices.map((device) {
                           return DropdownMenuItem<int?>(
                             value: device.id,
                             child: Text('${device.name} (${device.code})'),
                           );
                         }).toList(),
-                        onChanged: (val) => setDialogState(() => selectedDeviceId = val),
-                        validator: (v) => v == null ? 'Vui lòng chọn thiết bị' : null,
+                        onChanged: (val) =>
+                            setDialogState(() => selectedDeviceId = val),
+                        validator: (v) =>
+                            v == null ? 'Please select a device' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: teacherController,
-                        decoration: const InputDecoration(labelText: 'Giáo viên mượn *'),
-                        validator: (v) => v?.isEmpty ?? true ? 'Vui lòng nhập tên giáo viên' : null,
+                        decoration: const InputDecoration(
+                          labelText: 'Teacher Name *',
+                        ),
+                        validator: (v) => v?.isEmpty ?? true
+                            ? 'Please enter a teacher name'
+                            : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: quantityController,
-                        decoration: const InputDecoration(labelText: 'Số lượng'),
+                        decoration: const InputDecoration(
+                          labelText: 'Quantity',
+                        ),
                         keyboardType: TextInputType.number,
                         validator: (v) {
-                          if (v?.isEmpty ?? true) return 'Vui lòng nhập số lượng';
-                          if (int.tryParse(v!) == null || int.parse(v) < 1) return 'Số lượng không hợp lệ';
+                          if (v?.isEmpty ?? true) {
+                            return 'Please enter a quantity';
+                          }
+                          if (int.tryParse(v!) == null || int.parse(v) < 1) {
+                            return 'Invalid quantity';
+                          }
                           return null;
                         },
                       ),
@@ -422,23 +478,30 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                             context: context,
                             initialDate: DateTime.now(),
                             firstDate: DateTime(2020),
-                            lastDate: DateTime.now().add(const Duration(days: 365)),
+                            lastDate: DateTime.now().add(
+                              const Duration(days: 365),
+                            ),
                           );
                           if (date != null) {
                             setDialogState(() {
-                              borrowDate = DateFormat('yyyy-MM-dd').format(date);
+                              borrowDate = DateFormat(
+                                'yyyy-MM-dd',
+                              ).format(date);
                             });
                           }
                         },
                         child: InputDecorator(
                           decoration: const InputDecoration(
-                            labelText: 'Ngày mượn',
+                            labelText: 'Borrow Date',
                             suffixIcon: Icon(Icons.calendar_today),
                           ),
                           child: Text(
-                            borrowDate ?? DateFormat('yyyy-MM-dd').format(DateTime.now()),
+                            borrowDate ??
+                                DateFormat('yyyy-MM-dd').format(DateTime.now()),
                             style: TextStyle(
-                              color: borrowDate != null ? AppTheme.textPrimary : AppTheme.textHint,
+                              color: borrowDate != null
+                                  ? AppTheme.textPrimary
+                                  : AppTheme.textHint,
                             ),
                           ),
                         ),
@@ -450,7 +513,7 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Hủy'),
+                  child: const Text('Cancel'),
                 ),
                 ElevatedButton(
                   onPressed: () async {
@@ -459,29 +522,39 @@ class _BorrowScreenState extends State<BorrowScreen> with SingleTickerProviderSt
                         deviceId: selectedDeviceId!,
                         teacherName: teacherController.text.trim(),
                         quantity: int.parse(quantityController.text),
-                        borrowDate: borrowDate ?? DateFormat('yyyy-MM-dd').format(DateTime.now()),
-                        status: 'Đang mượn',
+                        borrowDate:
+                            borrowDate ??
+                            DateFormat('yyyy-MM-dd').format(DateTime.now()),
+                        status: Borrow.statusBorrowed,
                       );
 
                       try {
                         await DatabaseHelper.instance.insertBorrow(borrow);
-                        if (mounted) {
-                          Navigator.pop(context);
-                          _loadData();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Đã tạo phiếu mượn')),
-                          );
+                        if (!context.mounted) {
+                          return;
                         }
+                        final messenger = ScaffoldMessenger.of(context);
+                        Navigator.pop(context);
+                        _loadData();
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text('Borrow record created'),
+                          ),
+                        );
                       } catch (e) {
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Lỗi: $e'), backgroundColor: AppTheme.errorColor),
-                          );
+                        if (!context.mounted) {
+                          return;
                         }
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Error: $e'),
+                            backgroundColor: AppTheme.errorColor,
+                          ),
+                        );
                       }
                     }
                   },
-                  child: const Text('Tạo phiếu'),
+                  child: const Text('Create Record'),
                 ),
               ],
             );

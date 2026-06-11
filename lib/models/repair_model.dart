@@ -6,7 +6,7 @@ class Repair {
   final String? repairPerson;
   final double? cost;
   final String? finishDate;
-  final String status; // 'Chờ sửa', 'Đang sửa', 'Đã sửa xong'
+  final String status;
 
   // Join fields
   final String? deviceName;
@@ -76,8 +76,12 @@ class Repair {
   }
 
   static const List<String> statuses = [
-    'Chờ sửa',
-    'Đang sửa',
-    'Đã sửa xong',
+    statusPending,
+    statusInRepair,
+    statusCompleted,
   ];
+
+  static const String statusPending = 'Pending Repair';
+  static const String statusInRepair = 'In Repair';
+  static const String statusCompleted = 'Completed';
 }

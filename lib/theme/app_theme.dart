@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../models/borrow_model.dart';
+import '../models/device_model.dart';
+import '../models/repair_model.dart';
+
 class AppTheme {
   // Primary Colors - Professional Blue
   static const Color primaryColor = Color(0xFF1565C0);
@@ -134,10 +138,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusMedium),
           ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -153,7 +154,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: const Color(0xFFF5F7FA),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMedium),
           borderSide: BorderSide.none,
@@ -185,7 +189,10 @@ class AppTheme {
         unselectedItemColor: textSecondary,
         type: BottomNavigationBarType.fixed,
         elevation: 8,
-        selectedLabelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        selectedLabelStyle: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
         unselectedLabelStyle: TextStyle(fontSize: 11),
       ),
       dialogTheme: DialogThemeData(
@@ -209,27 +216,27 @@ class AppTheme {
   // Status color helpers
   static Color getStatusColor(String status) {
     switch (status) {
-      case 'Hoạt động tốt':
+      case Device.statusAvailable:
         return statusActive;
-      case 'Đang sử dụng':
+      case Device.statusInUse:
         return statusInUse;
-      case 'Hỏng':
+      case Device.statusBroken:
         return statusBroken;
-      case 'Đang sửa chữa':
+      case Device.statusUnderRepair:
         return statusRepairing;
-      case 'Thanh lý':
+      case Device.statusDisposed:
         return statusDisposed;
-      case 'Đang mượn':
+      case Borrow.statusBorrowed:
         return warningColor;
-      case 'Đã trả':
+      case Borrow.statusReturned:
         return successColor;
-      case 'Trả trễ':
+      case Borrow.statusOverdue:
         return errorColor;
-      case 'Chờ sửa':
+      case Repair.statusPending:
         return warningColor;
-      case 'Đang sửa':
+      case Repair.statusInRepair:
         return infoColor;
-      case 'Đã sửa xong':
+      case Repair.statusCompleted:
         return successColor;
       default:
         return textSecondary;
@@ -238,15 +245,15 @@ class AppTheme {
 
   static IconData getStatusIcon(String status) {
     switch (status) {
-      case 'Hoạt động tốt':
+      case Device.statusAvailable:
         return Icons.check_circle;
-      case 'Đang sử dụng':
+      case Device.statusInUse:
         return Icons.play_circle_filled;
-      case 'Hỏng':
+      case Device.statusBroken:
         return Icons.error;
-      case 'Đang sửa chữa':
+      case Device.statusUnderRepair:
         return Icons.build;
-      case 'Thanh lý':
+      case Device.statusDisposed:
         return Icons.delete_forever;
       default:
         return Icons.info;
@@ -255,15 +262,15 @@ class AppTheme {
 
   static IconData getCategoryIcon(String category) {
     switch (category) {
-      case 'Thiết bị phòng học':
+      case Device.categoryClassroom:
         return Icons.school;
-      case 'Thiết bị phòng thí nghiệm':
+      case Device.categoryLaboratory:
         return Icons.science;
-      case 'Thiết bị tin học':
+      case Device.categoryIT:
         return Icons.computer;
-      case 'Thiết bị thể thao':
+      case Device.categorySports:
         return Icons.sports_soccer;
-      case 'Thiết bị khác':
+      case Device.categoryOther:
         return Icons.devices_other;
       default:
         return Icons.category;

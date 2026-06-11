@@ -5,7 +5,7 @@ class Borrow {
   final int quantity;
   final String borrowDate;
   final String? returnDate;
-  final String status; // 'Đang mượn', 'Đã trả', 'Trả trễ'
+  final String status;
 
   // Join fields
   final String? deviceName;
@@ -70,8 +70,12 @@ class Borrow {
   }
 
   static const List<String> statuses = [
-    'Đang mượn',
-    'Đã trả',
-    'Trả trễ',
+    statusBorrowed,
+    statusReturned,
+    statusOverdue,
   ];
+
+  static const String statusBorrowed = 'Borrowed';
+  static const String statusReturned = 'Returned';
+  static const String statusOverdue = 'Overdue';
 }
